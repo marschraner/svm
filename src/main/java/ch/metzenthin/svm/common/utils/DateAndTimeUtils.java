@@ -14,7 +14,7 @@ public class DateAndTimeUtils {
 
   private DateAndTimeUtils() {}
 
-  public static boolean checkIfTwoPeriodsOverlap(
+  public static boolean checkWhetherTwoPeriodsOverlap(
       Calendar startTime1, Calendar endTime1, Calendar startTime2, Calendar endTime2) {
     // EndTime1 = null oder endTime2 = null bedeutet, dass die Perioden offen sind
     if (endTime1 == null && endTime2 == null) {
@@ -72,10 +72,6 @@ public class DateAndTimeUtils {
     Calendar cal = new GregorianCalendar();
     cal.add(Calendar.YEAR, -n);
     return cal;
-  }
-
-  public static Calendar getNYearsAfterNow(int n) {
-    return getNYearsBeforeNow(-n);
   }
 
   public static Calendar getNMonthsBeforeNow(int n) {

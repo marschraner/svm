@@ -1,6 +1,6 @@
 package ch.metzenthin.svm.service.impl;
 
-import static ch.metzenthin.svm.common.utils.DateAndTimeUtils.checkIfTwoPeriodsOverlap;
+import static ch.metzenthin.svm.common.utils.DateAndTimeUtils.checkWhetherTwoPeriodsOverlap;
 
 import ch.metzenthin.svm.common.datatypes.Schuljahre;
 import ch.metzenthin.svm.common.datatypes.Semesterbezeichnung;
@@ -17,7 +17,6 @@ import ch.metzenthin.svm.service.result.SaveResultAndIdOfSavedEntity;
 import ch.metzenthin.svm.service.result.SaveSemesterResult;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Map;
@@ -185,7 +184,7 @@ public class SemesterServiceImpl implements SemesterService {
       return new PreviousCurrentNextSemester(Optional.empty(), Optional.empty(), Optional.empty());
     }
 
-    Collections.sort(semesterList); // Neustes Semester zuerst
+    semesterList.sort(null); // Neustes Semester zuerst
 
     Optional<Semester> previousSemesterOptional;
     Optional<Semester> currentSemesterOptional;
@@ -356,7 +355,7 @@ public class SemesterServiceImpl implements SemesterService {
         .filter(s -> !s.getSemesterId().equals(semester.getSemesterId()))
         .anyMatch(
             s ->
-                checkIfTwoPeriodsOverlap(
+                checkWhetherTwoPeriodsOverlap(
                     s.getSemesterbeginn(),
                     s.getSemesterende(),
                     semester.getSemesterbeginn(),

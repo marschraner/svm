@@ -1,6 +1,6 @@
 package ch.metzenthin.svm.domain.commands;
 
-import static ch.metzenthin.svm.common.utils.DateAndTimeUtils.checkIfTwoPeriodsOverlap;
+import static ch.metzenthin.svm.common.utils.DateAndTimeUtils.checkWhetherTwoPeriodsOverlap;
 
 import ch.metzenthin.svm.persistence.entities.Dispensation;
 import java.util.List;
@@ -31,7 +31,7 @@ public class CheckDispensationUeberlapptAndereDispensationenCommand implements C
   public void execute() {
     for (Dispensation bereitsErfassteDispensation : bereitsErfassteDispensationen) {
       if (!bereitsErfassteDispensation.isIdenticalWith(dispensationOrigin)
-          && checkIfTwoPeriodsOverlap(
+          && checkWhetherTwoPeriodsOverlap(
               bereitsErfassteDispensation.getDispensationsbeginn(),
               bereitsErfassteDispensation.getDispensationsende(),
               dispensation.getDispensationsbeginn(),
