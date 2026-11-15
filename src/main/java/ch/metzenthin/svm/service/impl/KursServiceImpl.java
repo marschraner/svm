@@ -44,7 +44,6 @@ import ch.metzenthin.svm.service.result.SaveResultAndIdOfSavedEntity;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -189,7 +188,7 @@ public class KursServiceImpl implements KursService {
                     Collectors.mapping(KursIdAndLehrkraft::lehrkraft, Collectors.toList())));
 
     List<Kurs> kursList = kursRepository.findAllBySemesterId(semesterId);
-    Collections.sort(kursList);
+    kursList.sort(null);
 
     List<KursAndLehrkraefteAndNumberOfKursanmeldungen>
         kursAndLehrkraefteAndNumberOfKursanmeldungenList = new ArrayList<>();
@@ -373,54 +372,48 @@ public class KursServiceImpl implements KursService {
 
     for (Kurs sourceKurs : sourceKursList) {
 
+      List<KursLehrkraft> kursLehrkraefteOfSourceKurs =
+          kursLehrkraftRepository.findByKursIdOrderByLehrkraefteOrder(sourceKurs.getKursId());
+      List<Integer> lehrkraftIdsOfSourceKurs =
+          kursLehrkraefteOfSourceKurs.stream()
+              .map(kursLehrkraft -> kursLehrkraft.getLehrkraft().getPersonId())
+              .toList();
+
+      // Existiert der Kurs im jetzigen Semester bereits? Wenn ja, unverändert lassen.
+      int numberOfKurseFound =
+          kursRepository.countBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftIdIn(
+              targetSemester.getSemesterId(),
+              sourceKurs.getWochentag(),
+              sourceKurs.getZeitBeginn(),
+              lehrkraftIdsOfSourceKurs);
+      if (numberOfKurseFound > 0) {
+        continue;
+      }
+
       // Kurs kopieren
       Kurs targetKurs = new Kurs();
       targetKurs.copyAttributesFrom(sourceKurs);
       targetKurs.setKurstyp(sourceKurs.getKurstyp());
       targetKurs.setKursort(sourceKurs.getKursort());
       targetKurs.setSemester(targetSemester);
-      List<KursLehrkraft> lehrkraefteOfSourceKurs =
-          kursLehrkraftRepository.findByKursIdOrderByLehrkraefteOrder(sourceKurs.getKursId());
+
       List<KursLehrkraft> kursLehrkraefteOfTargetKurs = new ArrayList<>();
-      List<Mitarbeiter> lehrkraefteOfTargetKurs = new ArrayList<>();
-      for (KursLehrkraft lehrkraftOfSourceKurs : lehrkraefteOfSourceKurs) {
+      for (KursLehrkraft kursLehrkraftOfSourceKurs : kursLehrkraefteOfSourceKurs) {
         KursLehrkraft targetKursLehrkraft =
             new KursLehrkraft(
                 targetKurs,
-                lehrkraftOfSourceKurs.getLehrkraft(),
-                lehrkraftOfSourceKurs.getLehrkraefteOrder());
+                kursLehrkraftOfSourceKurs.getLehrkraft(),
+                kursLehrkraftOfSourceKurs.getLehrkraefteOrder());
         kursLehrkraefteOfTargetKurs.add(targetKursLehrkraft);
-        lehrkraefteOfTargetKurs.add(lehrkraftOfSourceKurs.getLehrkraft());
       }
 
-      // Existiert der Kurs im jetzigen Semester bereits? Wenn ja, unverändert lassen.
-      Optional<Kurs> existingTargetKursOptional =
-          kursRepository.findBySemesterIdAndWochentagAndZeitBeginn(
-              targetSemester.getSemesterId(),
-              targetKurs.getWochentag(),
-              targetKurs.getZeitBeginn());
+      // Kurs speichern
+      kursRepository.save(targetKurs);
+      kursLehrkraftRepository.saveAll(kursLehrkraefteOfTargetKurs);
 
-      boolean targetKursAlreadyExists = false;
-      if (existingTargetKursOptional.isPresent()) {
-        List<Mitarbeiter> lehrkraefteOfExistingTargetKurs =
-            kursLehrkraftRepository.findLehrkraefteByKursIdOrderByLehrkraefteOrder(
-                existingTargetKursOptional.get().getKursId());
-        targetKursAlreadyExists =
-            existingTargetKursOptional
-                .get()
-                .isIdenticalWith(
-                    targetKurs, lehrkraefteOfTargetKurs, lehrkraefteOfExistingTargetKurs);
-      }
-
-      if (!targetKursAlreadyExists) {
-        // Kurs speichern
-        kursRepository.save(targetKurs);
-        kursLehrkraftRepository.saveAll(kursLehrkraefteOfTargetKurs);
-
-        // Falls 2. Semester, auch Schüler bzw. Kurseinteilungen importieren
-        if (targetSemester.getSemesterbezeichnung() == Semesterbezeichnung.ZWEITES_SEMESTER) {
-          importKursanmeldungen(targetSemester, sourceKurs, targetKurs);
-        }
+      // Falls 2. Semester, auch Schüler bzw. Kurseinteilungen importieren
+      if (targetSemester.getSemesterbezeichnung() == Semesterbezeichnung.ZWEITES_SEMESTER) {
+        importKursanmeldungen(targetSemester, sourceKurs, targetKurs);
       }
     }
 
@@ -545,7 +538,7 @@ public class KursServiceImpl implements KursService {
                       kurs.getAltersbereich(),
                       kurs.getWochentag().toString(),
                       getMitarbeiterShortAsStr(kursAndLehrkraefteAndNumberOfKursanmeldungen),
-                      (!bemerkungenLines.isEmpty() ? bemerkungenLines.get(0) : "")),
+                      (bemerkungenLines.isEmpty() ? "" : bemerkungenLines.get(0))),
                   List.of(
                       "",
                       ((kurstypLines.size() > 1) ? kurstypLines.get(1) : ""),

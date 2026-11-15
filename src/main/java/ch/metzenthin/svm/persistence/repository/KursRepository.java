@@ -39,15 +39,17 @@ public interface KursRepository extends JpaRepository<Kurs, Integer> {
   List<Kurs> findAllBySemesterId(@Param("semesterId") int semesterId);
 
   @Query(
-      "SELECT k FROM Kurs k WHERE "
-          + "k.semester.semesterId = :semesterId "
+      "SELECT COUNT(*) FROM Kurs k "
+          + "JOIN KursLehrkraft kl ON kl.kurs.kursId = k.kursId "
+          + "WHERE k.semester.semesterId = :semesterId "
           + "AND k.wochentag = :wochentag "
           + "AND k.zeitBeginn = :zeitBeginn "
-          + "ORDER BY k.kursId ASC")
-  Optional<Kurs> findBySemesterIdAndWochentagAndZeitBeginn(
+          + "AND kl.lehrkraft.personId IN (:lehrkraftIds) ")
+  int countBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftIdIn(
       @Param("semesterId") int semesterId,
       @Param("wochentag") Wochentag wochentag,
-      @Param("zeitBeginn") Time zeitBeginn);
+      @Param("zeitBeginn") Time zeitBeginn,
+      @Param("lehrkraftIds") List<Integer> lehrkraftIds);
 
   @Query("SELECT k.semester FROM Kurs k where k.kursId = :kursId")
   Optional<Semester> findSemesterByKursId(@Param("kursId") int kursId);

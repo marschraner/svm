@@ -86,19 +86,22 @@ class KursRepositoryTest {
   }
 
   @Test
-  void testFindBySemesterIdAndWochentagAndZeitBeginn() {
-    Optional<Kurs> kursOptional;
-    kursOptional =
-        kursRepository.findBySemesterIdAndWochentagAndZeitBeginn(
-            101, Wochentag.MONTAG, createTime("14:00:00"));
-    assertTrue(kursOptional.isPresent());
-    Kurs kurs = kursOptional.get();
-    assertEquals(401, kurs.getKursId().intValue());
+  void testCountBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftIdIn() {
+    int numberOfKurseFound;
+    numberOfKurseFound =
+        kursRepository.countBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftIdIn(
+            101, Wochentag.MONTAG, createTime("14:00:00"), List.of(510));
+    assertEquals(1, numberOfKurseFound);
 
-    kursOptional =
-        kursRepository.findBySemesterIdAndWochentagAndZeitBeginn(
-            101, Wochentag.MONTAG, createTime("15:00:00"));
-    assertTrue(kursOptional.isEmpty());
+    numberOfKurseFound =
+        kursRepository.countBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftIdIn(
+            101, Wochentag.MONTAG, createTime("14:00:00"), List.of(511));
+    assertEquals(0, numberOfKurseFound);
+
+    numberOfKurseFound =
+        kursRepository.countBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftIdIn(
+            101, Wochentag.MONTAG, createTime("15:00:00"), List.of(510));
+    assertEquals(0, numberOfKurseFound);
   }
 
   private Time createTime(String timeAsString) {
