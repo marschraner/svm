@@ -97,12 +97,12 @@ class ImportKurseFromPreviousSemesterCommandTest {
         new SaveOrUpdateSemesterCommand(semester3, null, erfassteSemester);
     commandInvoker.executeCommandAsTransaction(saveOrUpdateSemesterCommand);
 
-    Kurstyp kurstyp1 = new Kurstyp("Kurs Test", true);
+    Kurstyp kurstyp1 = new Kurstyp("Kurs Test1", true);
     SaveOrUpdateKurstypCommand saveOrUpdateKurstypCommand =
         new SaveOrUpdateKurstypCommand(kurstyp1, null, erfassteKurstypen);
     commandInvoker.executeCommandAsTransaction(saveOrUpdateKurstypCommand);
 
-    Kursort kursort1 = new Kursort("Saal Test", true);
+    Kursort kursort1 = new Kursort("Saal Test1", true);
     SaveOrUpdateKursortCommand saveOrUpdateKursortCommand =
         new SaveOrUpdateKursortCommand(kursort1, null, erfassteKursorte);
     commandInvoker.executeCommandAsTransaction(saveOrUpdateKursortCommand);
@@ -166,8 +166,8 @@ class ImportKurseFromPreviousSemesterCommandTest {
     List<Mitarbeiter> lehrkraefte =
         kursDao.findLehrkraefteByKursId(kurseSemester3.get(0).getKursId());
     assertEquals("Roostest", lehrkraefte.get(0).getNachname());
-    assertEquals("Saal Test", kurseSemester3.get(0).getKursort().getBezeichnung());
-    assertEquals("Kurs Test", kurseSemester3.get(0).getKurstyp().getBezeichnung());
+    assertEquals("Saal Test1", kurseSemester3.get(0).getKursort().getBezeichnung());
+    assertEquals("Kurs Test1", kurseSemester3.get(0).getKurstyp().getBezeichnung());
 
     // Für semester2 Kurse (von semester1) importieren
     List<Kurs> kurseSemester2 = new ArrayList<>();
@@ -179,8 +179,8 @@ class ImportKurseFromPreviousSemesterCommandTest {
     assertEquals(Wochentag.FREITAG, kurseSemester2.get(1).getWochentag());
     lehrkraefte = kursDao.findLehrkraefteByKursId(kurseSemester2.get(0).getKursId());
     assertEquals("Roostest", lehrkraefte.get(0).getNachname());
-    assertEquals("Saal Test", kurseSemester2.get(0).getKursort().getBezeichnung());
-    assertEquals("Kurs Test", kurseSemester2.get(0).getKurstyp().getBezeichnung());
+    assertEquals("Saal Test1", kurseSemester2.get(0).getKursort().getBezeichnung());
+    assertEquals("Kurs Test1", kurseSemester2.get(0).getKurstyp().getBezeichnung());
 
     // Für semester1 Kurse importieren (-> leer)
     List<Kurs> kurseSemester1 = new ArrayList<>();

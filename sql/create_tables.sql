@@ -59,7 +59,8 @@ CREATE TABLE IF NOT EXISTS Lektionsgebuehren (
     betrag_6_kinder            DECIMAL(6,2)  NOT NULL,
     creation_date              TIMESTAMP     NOT NULL,
     last_modified              TIMESTAMP     NOT NULL,
-    PRIMARY KEY (id));
+    PRIMARY KEY (id),
+    CONSTRAINT unique_lektionslaenge UNIQUE (lektionslaenge));
 
 
 -- Adresse
@@ -184,16 +185,19 @@ CREATE TABLE IF NOT EXISTS Dispensation (
 -- Code
 -- ****
 
+-- kuerzel: Unterscheidung Gross-/Kleinschreibung und Umlaute
+
 CREATE TABLE IF NOT EXISTS Code (
-    code_id                    INT           NOT NULL AUTO_INCREMENT,
-    version                    INT           NOT NULL,
-    discriminator              VARCHAR(20)   NOT NULL,
-    kuerzel                    VARCHAR(5)    NOT NULL,
-    beschreibung               VARCHAR(50)   NOT NULL,
-    selektierbar               BOOLEAN       NOT NULL,
-    creation_date              TIMESTAMP     NOT NULL,
-    last_modified              TIMESTAMP     NOT NULL,
-    PRIMARY KEY (code_id));
+    code_id                    INT                         NOT NULL AUTO_INCREMENT,
+    version                    INT                         NOT NULL,
+    discriminator              VARCHAR(20)                 NOT NULL,
+    kuerzel                    VARCHAR(5) COLLATE utf8_bin NOT NULL,
+    beschreibung               VARCHAR(50)                 NOT NULL,
+    selektierbar               BOOLEAN                     NOT NULL,
+    creation_date              TIMESTAMP                   NOT NULL,
+    last_modified              TIMESTAMP                   NOT NULL,
+    PRIMARY KEY (code_id),
+    CONSTRAINT unique_discriminator_kuerzel UNIQUE (discriminator, kuerzel));
 
 
 -- SchuelerCode
@@ -211,7 +215,8 @@ CREATE TABLE IF NOT EXISTS SchuelerCode (
 CREATE TABLE IF NOT EXISTS Schueler_SchuelerCode (
     person_id                  INT           NOT NULL,
     code_id                    INT           NOT NULL,
-    creation_date              TIMESTAMP     NOT NULL,
+    creation_date              TIMESTAMP     NOT NULL
+        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (person_id, code_id),
     FOREIGN KEY (person_id)    REFERENCES Schueler (person_id),
     FOREIGN KEY (code_id)      REFERENCES SchuelerCode (code_id));
@@ -232,7 +237,8 @@ CREATE TABLE IF NOT EXISTS MitarbeiterCode (
 CREATE TABLE IF NOT EXISTS Mitarbeiter_MitarbeiterCode (
     person_id                  INT           NOT NULL,
     code_id                    INT           NOT NULL,
-    creation_date              TIMESTAMP     NOT NULL,
+    creation_date              TIMESTAMP     NOT NULL
+        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (person_id, code_id),
     FOREIGN KEY (person_id)    REFERENCES Mitarbeiter (person_id),
     FOREIGN KEY (code_id)      REFERENCES MitarbeiterCode (code_id));
@@ -259,27 +265,33 @@ CREATE TABLE IF NOT EXISTS SemesterrechnungCode (
 -- Kurstyp
 -- *******
 
+-- bezeichnung: Unterscheidung Gross-/Kleinschreibung und Umlaute
+
 CREATE TABLE IF NOT EXISTS Kurstyp (
-    kurstyp_id                 INT           NOT NULL AUTO_INCREMENT,
-    version                    INT           NOT NULL,
-    bezeichnung                VARCHAR(50)   NOT NULL,
-    selektierbar               BOOLEAN       NOT NULL,
-    creation_date              TIMESTAMP     NOT NULL,
-    last_modified              TIMESTAMP     NOT NULL,
-    PRIMARY KEY (kurstyp_id));
+    kurstyp_id                 INT                          NOT NULL AUTO_INCREMENT,
+    version                    INT                          NOT NULL,
+    bezeichnung                VARCHAR(50) COLLATE utf8_bin NOT NULL,
+    selektierbar               BOOLEAN                      NOT NULL,
+    creation_date              TIMESTAMP                    NOT NULL,
+    last_modified              TIMESTAMP                    NOT NULL,
+    PRIMARY KEY (kurstyp_id),
+    CONSTRAINT unique_bezeichnung UNIQUE (bezeichnung));
 
 
 -- Kursort
 -- *******
 
+-- bezeichnung: Unterscheidung Gross-/Kleinschreibung und Umlaute
+
 CREATE TABLE IF NOT EXISTS Kursort (
-    kursort_id                 INT           NOT NULL AUTO_INCREMENT,
-    version                    INT           NOT NULL,
-    bezeichnung                VARCHAR(50)   NOT NULL,
-    selektierbar               BOOLEAN       NOT NULL,
-    creation_date              TIMESTAMP     NOT NULL,
-    last_modified              TIMESTAMP     NOT NULL,
-    PRIMARY KEY (kursort_id));
+    kursort_id                 INT                          NOT NULL AUTO_INCREMENT,
+    version                    INT                          NOT NULL,
+    bezeichnung                VARCHAR(50) COLLATE utf8_bin NOT NULL,
+    selektierbar               BOOLEAN                      NOT NULL,
+    creation_date              TIMESTAMP                    NOT NULL,
+    last_modified              TIMESTAMP                    NOT NULL,
+    PRIMARY KEY (kursort_id),
+    CONSTRAINT unique_bezeichnung UNIQUE (bezeichnung));
 
 
 -- Semester
@@ -298,7 +310,8 @@ CREATE TABLE IF NOT EXISTS Semester (
     ferienende2                DATE          NULL,
     creation_date              TIMESTAMP     NOT NULL,
     last_modified              TIMESTAMP     NOT NULL,
-    PRIMARY KEY (semester_id));
+    PRIMARY KEY (semester_id),
+    CONSTRAINT unique_schuljahr_semesterbezeichnung UNIQUE (schuljahr, semesterbezeichnung));
 
 
 -- Kurs
@@ -331,7 +344,8 @@ CREATE TABLE IF NOT EXISTS Kurs_Lehrkraft (
     kurs_id                    INT           NOT NULL,
     person_id                  INT           NOT NULL,
     lehrkraefte_ORDER          INT           NOT NULL,
-    creation_date              TIMESTAMP     NOT NULL,
+    creation_date              TIMESTAMP     NOT NULL
+        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (kurs_id, person_id),
     FOREIGN KEY (kurs_id)      REFERENCES Kurs (kurs_id),
     FOREIGN KEY (person_id)    REFERENCES Mitarbeiter (person_id));
@@ -365,7 +379,8 @@ CREATE TABLE IF NOT EXISTS Maerchen (
     anzahl_vorstellungen       INT           NOT NULL,
     creation_date              TIMESTAMP     NOT NULL,
     last_modified              TIMESTAMP     NOT NULL,
-    PRIMARY KEY (maerchen_id));
+    PRIMARY KEY (maerchen_id),
+    CONSTRAINT unique_schuljahr_bezeichnung UNIQUE (schuljahr, bezeichnung));
 
 
 -- Maercheneinteilung

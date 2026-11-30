@@ -23,6 +23,9 @@ ALTER TABLE svm.MitarbeiterCode DROP COLUMN last_updated;
 ALTER TABLE svm.SchuelerCode DROP COLUMN last_updated;
 ALTER TABLE svm.SemesterrechnungCode DROP COLUMN last_updated;
 
+-- Zur Zeit mit @ManyToMany
+ALTER TABLE svm.Schueler_SchuelerCode RENAME COLUMN last_updated TO creation_date;
+
 ALTER TABLE svm.Dispensation ADD COLUMN version INT NOT NULL AFTER dispensation_id;
 ALTER TABLE svm.Dispensation ADD COLUMN creation_date TIMESTAMP NOT NULL AFTER schueler_id;
 ALTER TABLE svm.Dispensation CHANGE last_updated last_modified TIMESTAMP NOT NULL;

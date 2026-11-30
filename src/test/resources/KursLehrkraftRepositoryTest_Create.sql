@@ -17,7 +17,7 @@ INSERT INTO svmtest.Kurstyp(kurstyp_id, version, bezeichnung, selektierbar, crea
 INSERT INTO svmtest.Kurstyp(kurstyp_id, version, bezeichnung, selektierbar, creation_date, last_modified)
     VALUES(202, 0, 'Tanzen Test1', TRUE, '2025-10-01', '2025-10-01');
 INSERT INTO svmtest.Kurstyp(kurstyp_id, version, bezeichnung, selektierbar, creation_date, last_modified)
-    VALUES(203, 0, 'Tanzen Test1', TRUE, '2025-10-01', '2025-10-01');
+    VALUES(203, 0, 'Tanzen Test3', TRUE, '2025-10-01', '2025-10-01');
 
 INSERT INTO svmtest.Kursort(kursort_id, version, bezeichnung, selektierbar, creation_date, last_modified)
     VALUES (301, 0, 'Saal Test2', TRUE, '2025-10-01', '2025-10-01');

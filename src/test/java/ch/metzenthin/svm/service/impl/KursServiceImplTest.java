@@ -596,14 +596,14 @@ class KursServiceImplTest {
   private static Semester createSemester() {
     Semester semester;
     semester = new Semester();
-    semester.setSchuljahr("2025/2026");
+    semester.setSchuljahr("2027/2028");
     semester.setSemesterbezeichnung(Semesterbezeichnung.ERSTES_SEMESTER);
-    semester.setSemesterbeginn(createCalendar("2025-08-18"));
-    semester.setSemesterende(createCalendar("2026-02-07"));
-    semester.setFerienbeginn1(createCalendar("2025-10-06"));
-    semester.setFerienende1(createCalendar("2025-10-18"));
-    semester.setFerienbeginn2(createCalendar("2025-12-22"));
-    semester.setFerienende2(createCalendar("2026-01-03"));
+    semester.setSemesterbeginn(createCalendar("2027-08-18"));
+    semester.setSemesterende(createCalendar("2028-02-07"));
+    semester.setFerienbeginn1(createCalendar("2027-10-06"));
+    semester.setFerienende1(createCalendar("2027-10-18"));
+    semester.setFerienbeginn2(createCalendar("2027-12-22"));
+    semester.setFerienende2(createCalendar("2028-01-03"));
     return semester;
   }
 
