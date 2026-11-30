@@ -41,7 +41,7 @@ class ElternmithilfeCodeDaoTest {
       tx = entityManager.getTransaction();
       tx.begin();
 
-      ElternmithilfeCode elternmithilfeCode = new ElternmithilfeCode("k", "Kuchen", true);
+      ElternmithilfeCode elternmithilfeCode = new ElternmithilfeCode("k_tes", "Kuchen", true);
 
       entityManager.persist(elternmithilfeCode);
 
@@ -65,7 +65,7 @@ class ElternmithilfeCodeDaoTest {
       tx = entityManager.getTransaction();
       tx.begin();
 
-      ElternmithilfeCode elternmithilfeCode = new ElternmithilfeCode("k", "Kuchen", true);
+      ElternmithilfeCode elternmithilfeCode = new ElternmithilfeCode("k_tes", "Kuchen", true);
       ElternmithilfeCode elternmithilfeCodeSaved = elternmithilfeCodeDao.save(elternmithilfeCode);
 
       entityManager.flush();
@@ -93,11 +93,11 @@ class ElternmithilfeCodeDaoTest {
       tx = entityManager.getTransaction();
       tx.begin();
 
-      ElternmithilfeCode elternmithilfeCode1 = new ElternmithilfeCode("k", "Kuchen", true);
+      ElternmithilfeCode elternmithilfeCode1 = new ElternmithilfeCode("k_tes", "Kuchen", true);
       ElternmithilfeCode elternmithilfeCode1Saved = elternmithilfeCodeDao.save(elternmithilfeCode1);
       int code1Id = elternmithilfeCode1Saved.getCodeId();
 
-      ElternmithilfeCode elternmithilfeCode2 = new ElternmithilfeCode("f", "Frisieren", true);
+      ElternmithilfeCode elternmithilfeCode2 = new ElternmithilfeCode("f_tes", "Frisieren", true);
       ElternmithilfeCode elternmithilfeCode2Saved = elternmithilfeCodeDao.save(elternmithilfeCode2);
       int code2Id = elternmithilfeCode2Saved.getCodeId();
 
@@ -136,10 +136,11 @@ class ElternmithilfeCodeDaoTest {
       tx.begin();
 
       // Codes hinzufügen
-      ElternmithilfeCode elternmithilfeCode1 = new ElternmithilfeCode("kt", "KuchenTest", true);
+      ElternmithilfeCode elternmithilfeCode1 = new ElternmithilfeCode("kt_te", "KuchenTest", true);
       elternmithilfeCodeDao.save(elternmithilfeCode1);
 
-      ElternmithilfeCode elternmithilfeCode2 = new ElternmithilfeCode("ft", "FrisierenTest", true);
+      ElternmithilfeCode elternmithilfeCode2 =
+          new ElternmithilfeCode("ft_te", "FrisierenTest", true);
       elternmithilfeCodeDao.save(elternmithilfeCode2);
 
       entityManager.flush();

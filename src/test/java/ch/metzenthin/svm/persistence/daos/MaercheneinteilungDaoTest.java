@@ -74,7 +74,7 @@ class MaercheneinteilungDaoTest {
       entityManager.persist(schueler);
       Maerchen maerchen = new Maerchen("2011/2012", "Schneewittchen", 7);
       entityManager.persist(maerchen);
-      ElternmithilfeCode elternmithilfeCode = new ElternmithilfeCode("f", "Frisieren", true);
+      ElternmithilfeCode elternmithilfeCode = new ElternmithilfeCode("f_tes", "Frisieren", true);
       entityManager.persist(elternmithilfeCode);
 
       // Märcheneinteilung
@@ -119,7 +119,7 @@ class MaercheneinteilungDaoTest {
       assertEquals("Frosch 3", maercheneinteilungFound.getRolle3());
       assertEquals("3, 4", maercheneinteilungFound.getBilderRolle3());
       assertEquals(Elternmithilfe.VATER, maercheneinteilungFound.getElternmithilfe());
-      assertEquals("f", maercheneinteilung.getElternmithilfeCode().getKuerzel());
+      assertEquals("f_tes", maercheneinteilung.getElternmithilfeCode().getKuerzel());
       assertTrue(maercheneinteilung.isKuchenVorstellung1());
       assertTrue(maercheneinteilung.isKuchenVorstellung2());
       assertTrue(maercheneinteilung.isKuchenVorstellung3());
@@ -166,7 +166,7 @@ class MaercheneinteilungDaoTest {
       entityManager.persist(schueler);
       Maerchen maerchen = new Maerchen("2011/2012", "Schneewittchen", 7);
       entityManager.persist(maerchen);
-      ElternmithilfeCode elternmithilfeCode = new ElternmithilfeCode("f", "Frisieren", true);
+      ElternmithilfeCode elternmithilfeCode = new ElternmithilfeCode("f_tes", "Frisieren", true);
       entityManager.persist(elternmithilfeCode);
 
       // Märcheneinteilung
@@ -246,7 +246,7 @@ class MaercheneinteilungDaoTest {
       entityManager.persist(schueler);
       Maerchen maerchen = new Maerchen("2011/2012", "Schneewittchen", 7);
       entityManager.persist(maerchen);
-      ElternmithilfeCode elternmithilfeCode = new ElternmithilfeCode("f", "Frisieren", true);
+      ElternmithilfeCode elternmithilfeCode = new ElternmithilfeCode("f_tes", "Frisieren", true);
       entityManager.persist(elternmithilfeCode);
 
       // Märcheneinteilung
@@ -371,9 +371,9 @@ class MaercheneinteilungDaoTest {
       Maerchen maerchen2 = new Maerchen("1912/2013", "Froschkönig", 8);
       entityManager.persist(maerchen2);
 
-      ElternmithilfeCode elternmithilfeCode1 = new ElternmithilfeCode("f", "Frisieren", true);
+      ElternmithilfeCode elternmithilfeCode1 = new ElternmithilfeCode("f_tes", "Frisieren", true);
       entityManager.persist(elternmithilfeCode1);
-      ElternmithilfeCode elternmithilfeCode2 = new ElternmithilfeCode("k", "Kuchen", true);
+      ElternmithilfeCode elternmithilfeCode2 = new ElternmithilfeCode("k_tes", "Kuchen", true);
       entityManager.persist(elternmithilfeCode2);
 
       // Märcheneinteilung

@@ -138,11 +138,11 @@ class SaveOrUpdateKursanmeldungCommandTest {
     saveOrUpdateKurstypCommand = new SaveOrUpdateKurstypCommand(kurstyp2, null, erfassteKurstypen);
     commandInvoker.executeCommandAsTransaction(saveOrUpdateKurstypCommand);
 
-    Kursort kursort1 = new Kursort("Saal Test", true);
+    Kursort kursort1 = new Kursort("Saal Test1", true);
     SaveOrUpdateKursortCommand saveOrUpdateKursortCommand =
         new SaveOrUpdateKursortCommand(kursort1, null, erfassteKursorte);
     commandInvoker.executeCommandAsTransaction(saveOrUpdateKursortCommand);
-    Kursort kursort2 = new Kursort("Saal Test", true);
+    Kursort kursort2 = new Kursort("Saal Test2", true);
     saveOrUpdateKursortCommand = new SaveOrUpdateKursortCommand(kursort2, null, erfassteKursorte);
     commandInvoker.executeCommandAsTransaction(saveOrUpdateKursortCommand);
 
