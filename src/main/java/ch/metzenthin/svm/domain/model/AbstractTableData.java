@@ -14,16 +14,16 @@ import lombok.Setter;
  */
 public abstract class AbstractTableData<T> {
 
-  private final Field[] columns;
+  private final List<Field> columns;
   @Setter protected List<T> data;
 
   protected AbstractTableData(Field[] columns, List<T> data) {
-    this.columns = columns;
+    this.columns = List.of(columns);
     this.data = new ArrayList<>(data); // Damit die Liste modifiziert werden kann
   }
 
   public int getColumnCount() {
-    return columns.length;
+    return columns.size();
   }
 
   public int size() {
@@ -35,7 +35,7 @@ public abstract class AbstractTableData<T> {
   public abstract Class<?> getColumnClass(int columnIndex);
 
   public String getColumnName(int column) {
-    return columns[column].toString();
+    return columns.get(column).toString();
   }
 
   public T getRowAt(int rowIndex) {
@@ -65,4 +65,12 @@ public abstract class AbstractTableData<T> {
   }
 
   public abstract List<SortKey> getSortKeys();
+
+  protected int getColumnIndexOfField(Field field) {
+    return columns.indexOf(field);
+  }
+
+  protected Field getFieldByColumnIndex(int columnIndex) {
+    return columns.get(columnIndex);
+  }
 }

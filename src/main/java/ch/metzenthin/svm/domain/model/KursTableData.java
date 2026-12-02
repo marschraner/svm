@@ -7,7 +7,6 @@ import ch.metzenthin.svm.common.datatypes.Wochentag;
 import ch.metzenthin.svm.common.utils.StringNumber;
 import ch.metzenthin.svm.persistence.entities.Kurs;
 import ch.metzenthin.svm.persistence.entities.Mitarbeiter;
-import java.util.Arrays;
 import java.util.List;
 import javax.swing.RowSorter;
 import javax.swing.RowSorter.SortKey;
@@ -42,7 +41,7 @@ public class KursTableData extends AbstractTableData<KursAndLehrkraefteAndNumber
         data.get(rowIndex);
     Kurs kurs = kursAndLehrkraefteAndNumberOfKursAnmeldungen.kurs();
     Object value = null;
-    switch (COLUMNS[columnIndex]) {
+    switch (getFieldByColumnIndex(columnIndex)) {
       case KURSTYP_BEZEICHNUNG -> value = kurs.getKurstyp().getBezeichnung();
       case ALTERSBEREICH ->
           // Korrekte Sortierung
@@ -75,7 +74,7 @@ public class KursTableData extends AbstractTableData<KursAndLehrkraefteAndNumber
   }
 
   public Class<?> getColumnClass(int columnIndex) {
-    return switch (COLUMNS[columnIndex]) {
+    return switch (getFieldByColumnIndex(columnIndex)) {
       case TAG -> Wochentag.class;
       case ANZAHL_SCHUELER -> Integer.class;
       case ALTERSBEREICH, STUFE -> StringNumber.class;
@@ -85,12 +84,12 @@ public class KursTableData extends AbstractTableData<KursAndLehrkraefteAndNumber
 
   @Override
   public List<SortKey> getSortKeys() {
-    List<Field> columnsList = Arrays.asList(COLUMNS);
     return List.of(
-        new RowSorter.SortKey(columnsList.indexOf(Field.KURSTYP_BEZEICHNUNG), SortOrder.ASCENDING),
-        new RowSorter.SortKey(columnsList.indexOf(Field.STUFE), SortOrder.ASCENDING),
-        new RowSorter.SortKey(columnsList.indexOf(Field.TAG), SortOrder.ASCENDING),
-        new RowSorter.SortKey(columnsList.indexOf(Field.ZEIT_BEGINN), SortOrder.ASCENDING),
-        new RowSorter.SortKey(columnsList.indexOf(Field.ZEIT_ENDE), SortOrder.ASCENDING));
+        new RowSorter.SortKey(
+            getColumnIndexOfField(Field.KURSTYP_BEZEICHNUNG), SortOrder.ASCENDING),
+        new RowSorter.SortKey(getColumnIndexOfField(Field.STUFE), SortOrder.ASCENDING),
+        new RowSorter.SortKey(getColumnIndexOfField(Field.TAG), SortOrder.ASCENDING),
+        new RowSorter.SortKey(getColumnIndexOfField(Field.ZEIT_BEGINN), SortOrder.ASCENDING),
+        new RowSorter.SortKey(getColumnIndexOfField(Field.ZEIT_ENDE), SortOrder.ASCENDING));
   }
 }

@@ -2,7 +2,6 @@ package ch.metzenthin.svm.domain.model;
 
 import ch.metzenthin.svm.common.datatypes.Field;
 import ch.metzenthin.svm.persistence.entities.Kursort;
-import java.util.Arrays;
 import java.util.List;
 import javax.swing.RowSorter;
 import javax.swing.RowSorter.SortKey;
@@ -23,7 +22,7 @@ public class KursortTableData extends AbstractTableData<Kursort> {
   public Object getValueAt(int rowIndex, int columnIndex) {
     Kursort kursort = data.get(rowIndex);
     Object value = null;
-    switch (COLUMNS[columnIndex]) {
+    switch (getFieldByColumnIndex(columnIndex)) {
       case BEZEICHNUNG -> value = kursort.getBezeichnung();
       case SELEKTIERBAR -> value = (kursort.isSelektierbar()) ? "ja" : "nein";
       default -> {
@@ -40,8 +39,7 @@ public class KursortTableData extends AbstractTableData<Kursort> {
 
   @Override
   public List<SortKey> getSortKeys() {
-    List<Field> columnsList = Arrays.asList(COLUMNS);
     return List.of(
-        new RowSorter.SortKey(columnsList.indexOf(Field.BEZEICHNUNG), SortOrder.ASCENDING));
+        new RowSorter.SortKey(getColumnIndexOfField(Field.BEZEICHNUNG), SortOrder.ASCENDING));
   }
 }

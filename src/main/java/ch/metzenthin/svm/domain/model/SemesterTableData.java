@@ -2,7 +2,6 @@ package ch.metzenthin.svm.domain.model;
 
 import ch.metzenthin.svm.common.datatypes.Field;
 import ch.metzenthin.svm.common.datatypes.Semesterbezeichnung;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 import javax.swing.RowSorter;
@@ -34,7 +33,7 @@ public class SemesterTableData extends AbstractTableData<SemesterAndNumberOfKurs
   public Object getValueAt(int rowIndex, int columnIndex) {
     SemesterAndNumberOfKurse semesterAndNumberOfKurse = data.get(rowIndex);
     Object value = null;
-    switch (COLUMNS[columnIndex]) {
+    switch (getFieldByColumnIndex(columnIndex)) {
       case SCHULJAHR -> value = semesterAndNumberOfKurse.semester().getSchuljahr();
       case SEMESTERBEZEICHNUNG ->
           value = semesterAndNumberOfKurse.semester().getSemesterbezeichnung();
@@ -54,7 +53,7 @@ public class SemesterTableData extends AbstractTableData<SemesterAndNumberOfKurs
   }
 
   public Class<?> getColumnClass(int columnIndex) {
-    return switch (COLUMNS[columnIndex]) {
+    return switch (getFieldByColumnIndex(columnIndex)) {
       case SEMESTERBEGINN, SEMESTERENDE, FERIENBEGINN1, FERIENENDE1, FERIENBEGINN2, FERIENENDE2 ->
           Calendar.class;
       case ANZAHL_SCHULWOCHEN, ANZAHL_KURSE -> Integer.class;
@@ -65,9 +64,8 @@ public class SemesterTableData extends AbstractTableData<SemesterAndNumberOfKurs
 
   @Override
   public List<SortKey> getSortKeys() {
-    List<Field> columnsList = Arrays.asList(COLUMNS);
     return List.of(
-        new RowSorter.SortKey(columnsList.indexOf(Field.SEMESTERBEGINN), SortOrder.DESCENDING),
-        new RowSorter.SortKey(columnsList.indexOf(Field.SEMESTERENDE), SortOrder.DESCENDING));
+        new RowSorter.SortKey(getColumnIndexOfField(Field.SEMESTERBEGINN), SortOrder.DESCENDING),
+        new RowSorter.SortKey(getColumnIndexOfField(Field.SEMESTERENDE), SortOrder.DESCENDING));
   }
 }
