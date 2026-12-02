@@ -3,7 +3,6 @@ package ch.metzenthin.svm.domain.model;
 import static ch.metzenthin.svm.common.utils.SimpleValidator.checkNotEmpty;
 
 import ch.metzenthin.svm.common.datatypes.Field;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Iterator;
 import java.util.List;
@@ -48,7 +47,7 @@ public class MitarbeiterTableData
     MitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
         mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert = data.get(rowIndex);
     Object value = null;
-    switch (COLUMNS[columnIndex]) {
+    switch (getFieldByColumnIndex(columnIndex)) {
       case SELEKTIERT -> value = mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert.isSelektiert();
       case NACHNAME ->
           value =
@@ -84,34 +83,30 @@ public class MitarbeiterTableData
                       .getOrt());
       case FESTNETZ ->
           value =
-              (!checkNotEmpty(
+              (checkNotEmpty(
                       mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
                           .getMitarbeiter()
                           .getFestnetz())
-                  ? ""
-                  : mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
+                  ? mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
                       .getMitarbeiter()
-                      .getFestnetz());
+                      .getFestnetz()
+                  : "");
       case NATEL ->
           value =
-              (!checkNotEmpty(
+              (checkNotEmpty(
                       mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
                           .getMitarbeiter()
                           .getNatel())
-                  ? ""
-                  : mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
-                      .getMitarbeiter()
-                      .getNatel());
+                  ? mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert.getMitarbeiter().getNatel()
+                  : "");
       case EMAIL ->
           value =
-              (!checkNotEmpty(
+              (checkNotEmpty(
                       mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
                           .getMitarbeiter()
                           .getEmail())
-                  ? ""
-                  : mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
-                      .getMitarbeiter()
-                      .getEmail());
+                  ? mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert.getMitarbeiter().getEmail()
+                  : "");
       case GEBURTSDATUM ->
           value =
               mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
@@ -119,24 +114,24 @@ public class MitarbeiterTableData
                   .getGeburtsdatum();
       case AHV_NUMMER ->
           value =
-              (!checkNotEmpty(
+              (checkNotEmpty(
                       mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
                           .getMitarbeiter()
                           .getAhvNummer())
-                  ? ""
-                  : mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
+                  ? mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
                       .getMitarbeiter()
-                      .getAhvNummer());
+                      .getAhvNummer()
+                  : "");
       case IBAN_NUMMER ->
           value =
-              (!checkNotEmpty(
+              (checkNotEmpty(
                       mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
                           .getMitarbeiter()
                           .getIbanNummer())
-                  ? ""
-                  : mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
+                  ? mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
                       .getMitarbeiter()
-                      .getIbanNummer());
+                      .getIbanNummer()
+                  : "");
       case LEHRKRAFT ->
           value =
               (mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert.getMitarbeiter().isLehrkraft()
@@ -167,7 +162,7 @@ public class MitarbeiterTableData
   }
 
   public void setValueAt(Object value, int rowIndex, int columnIndex) {
-    if (COLUMNS[columnIndex] == Field.SELEKTIERT) {
+    if (getFieldByColumnIndex(columnIndex) == Field.SELEKTIERT) {
       MitarbeiterAndMitarbeiterCodesAsStringAndSelektiert
           mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert = data.get(rowIndex);
       mitarbeiterAndMitarbeiterCodesAsStringAndSelektiert.setSelektiert((boolean) value);
@@ -175,7 +170,7 @@ public class MitarbeiterTableData
   }
 
   public boolean isCellEditable(int columnIndex) {
-    return COLUMNS[columnIndex] == Field.SELEKTIERT;
+    return getFieldByColumnIndex(columnIndex) == Field.SELEKTIERT;
   }
 
   public int getAnzahlSelektiert() {
@@ -211,7 +206,7 @@ public class MitarbeiterTableData
   }
 
   public Class<?> getColumnClass(int columnIndex) {
-    return switch (COLUMNS[columnIndex]) {
+    return switch (getFieldByColumnIndex(columnIndex)) {
       case GEBURTSDATUM -> Calendar.class;
       case SELEKTIERT -> Boolean.class;
       default -> String.class;
@@ -220,10 +215,9 @@ public class MitarbeiterTableData
 
   @Override
   public List<SortKey> getSortKeys() {
-    List<Field> columnsList = Arrays.asList(COLUMNS);
     return List.of(
-        new RowSorter.SortKey(columnsList.indexOf(Field.NACHNAME), SortOrder.ASCENDING),
-        new RowSorter.SortKey(columnsList.indexOf(Field.VORNAME), SortOrder.ASCENDING),
-        new RowSorter.SortKey(columnsList.indexOf(Field.GEBURTSDATUM), SortOrder.ASCENDING));
+        new RowSorter.SortKey(getColumnIndexOfField(Field.NACHNAME), SortOrder.ASCENDING),
+        new RowSorter.SortKey(getColumnIndexOfField(Field.VORNAME), SortOrder.ASCENDING),
+        new RowSorter.SortKey(getColumnIndexOfField(Field.GEBURTSDATUM), SortOrder.ASCENDING));
   }
 }

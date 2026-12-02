@@ -1,7 +1,6 @@
 package ch.metzenthin.svm.domain.model;
 
 import ch.metzenthin.svm.common.datatypes.Field;
-import java.util.Arrays;
 import java.util.List;
 import javax.swing.RowSorter;
 import javax.swing.RowSorter.SortKey;
@@ -25,7 +24,7 @@ public class MaerchenTableData extends AbstractTableData<MaerchenAndNumberOfMaer
     MaerchenAndNumberOfMaercheneinteilungen maerchenAndNumberOfMaercheneinteilungen =
         data.get(rowIndex);
     Object value = null;
-    switch (COLUMNS[columnIndex]) {
+    switch (getFieldByColumnIndex(columnIndex)) {
       case SCHULJAHR -> value = maerchenAndNumberOfMaercheneinteilungen.maerchen().getSchuljahr();
       case BEZEICHNUNG ->
           value = maerchenAndNumberOfMaercheneinteilungen.maerchen().getBezeichnung();
@@ -41,7 +40,7 @@ public class MaerchenTableData extends AbstractTableData<MaerchenAndNumberOfMaer
   }
 
   public Class<?> getColumnClass(int columnIndex) {
-    return switch (COLUMNS[columnIndex]) {
+    return switch (getFieldByColumnIndex(columnIndex)) {
       case ANZAHL_VORSTELLUNGEN, ANZAHL_KINDER -> Integer.class;
       default -> String.class;
     };
@@ -49,8 +48,7 @@ public class MaerchenTableData extends AbstractTableData<MaerchenAndNumberOfMaer
 
   @Override
   public List<SortKey> getSortKeys() {
-    List<Field> columnsList = Arrays.asList(COLUMNS);
     return List.of(
-        new RowSorter.SortKey(columnsList.indexOf(Field.SCHULJAHR), SortOrder.DESCENDING));
+        new RowSorter.SortKey(getColumnIndexOfField(Field.SCHULJAHR), SortOrder.DESCENDING));
   }
 }

@@ -3,7 +3,6 @@ package ch.metzenthin.svm.domain.model;
 import ch.metzenthin.svm.common.datatypes.Field;
 import ch.metzenthin.svm.persistence.entities.Lektionsgebuehren;
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.util.List;
 import javax.swing.RowSorter;
 import javax.swing.RowSorter.SortKey;
@@ -31,7 +30,7 @@ public class LektionsgebuehrenTableData extends AbstractTableData<Lektionsgebueh
   public Object getValueAt(int rowIndex, int columnIndex) {
     Lektionsgebuehren lektionsgebuehren = data.get(rowIndex);
     Object value = null;
-    switch (COLUMNS[columnIndex]) {
+    switch (getFieldByColumnIndex(columnIndex)) {
       case LEKTIONSLAENGE -> value = lektionsgebuehren.getLektionslaenge();
       case BETRAG_1_KIND -> value = lektionsgebuehren.getBetrag1Kind();
       case BETRAG_2_KINDER -> value = lektionsgebuehren.getBetrag2Kinder();
@@ -47,7 +46,7 @@ public class LektionsgebuehrenTableData extends AbstractTableData<Lektionsgebueh
   }
 
   public Class<?> getColumnClass(int columnIndex) {
-    return switch (COLUMNS[columnIndex]) {
+    return switch (getFieldByColumnIndex(columnIndex)) {
       case LEKTIONSLAENGE -> Integer.class;
       case BETRAG_1_KIND,
           BETRAG_2_KINDER,
@@ -62,8 +61,7 @@ public class LektionsgebuehrenTableData extends AbstractTableData<Lektionsgebueh
 
   @Override
   public List<SortKey> getSortKeys() {
-    List<Field> columnsList = Arrays.asList(COLUMNS);
     return List.of(
-        new RowSorter.SortKey(columnsList.indexOf(Field.LEKTIONSLAENGE), SortOrder.ASCENDING));
+        new RowSorter.SortKey(getColumnIndexOfField(Field.LEKTIONSLAENGE), SortOrder.ASCENDING));
   }
 }
