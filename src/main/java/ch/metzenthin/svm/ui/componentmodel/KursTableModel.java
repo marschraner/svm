@@ -10,8 +10,8 @@ import java.util.concurrent.atomic.AtomicReference;
 public class KursTableModel
     extends TableModel<KursTableData, KursAndLehrkraefteAndNumberOfKursanmeldungen> {
 
-  public KursTableModel(KursTableData tableData, double... columnWidthsPercentages) {
-    super(tableData, columnWidthsPercentages);
+  public KursTableModel(KursTableData tableData) {
+    super(tableData, true);
   }
 
   @Override
