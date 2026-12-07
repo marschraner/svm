@@ -1,13 +1,16 @@
 package ch.metzenthin.svm.domain.model;
 
 import static ch.metzenthin.svm.common.utils.Converter.asString;
+import static ch.metzenthin.svm.common.utils.StringGermanTextOrder.GERMAN_TEXT_ORDER_COMPARATOR;
 
 import ch.metzenthin.svm.common.datatypes.Field;
 import ch.metzenthin.svm.common.datatypes.Wochentag;
 import ch.metzenthin.svm.common.utils.StringNumber;
 import ch.metzenthin.svm.persistence.entities.Kurs;
 import ch.metzenthin.svm.persistence.entities.Mitarbeiter;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import javax.swing.RowSorter;
 import javax.swing.RowSorter.SortKey;
 import javax.swing.SortOrder;
@@ -91,5 +94,15 @@ public class KursTableData extends AbstractTableData<KursAndLehrkraefteAndNumber
         new RowSorter.SortKey(getColumnIndexOfField(Field.TAG), SortOrder.ASCENDING),
         new RowSorter.SortKey(getColumnIndexOfField(Field.ZEIT_BEGINN), SortOrder.ASCENDING),
         new RowSorter.SortKey(getColumnIndexOfField(Field.ZEIT_ENDE), SortOrder.ASCENDING));
+  }
+
+  @Override
+  public Map<Integer, Comparator<?>> getComparatorsByColumnIndex() {
+    // Altersbereich und Stufe werden durch den Typ StringNumber korrekt sortiert!
+    return Map.of(
+        getColumnIndexOfField(Field.KURSTYP_BEZEICHNUNG),
+        GERMAN_TEXT_ORDER_COMPARATOR,
+        getColumnIndexOfField(Field.ORT),
+        GERMAN_TEXT_ORDER_COMPARATOR);
   }
 }

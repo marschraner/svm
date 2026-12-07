@@ -1,11 +1,14 @@
 package ch.metzenthin.svm.domain.model;
 
 import static ch.metzenthin.svm.common.utils.SimpleValidator.checkNotEmpty;
+import static ch.metzenthin.svm.common.utils.StringGermanTextOrder.GERMAN_TEXT_ORDER_COMPARATOR;
 
 import ch.metzenthin.svm.common.datatypes.Field;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import javax.swing.RowSorter;
 import javax.swing.RowSorter.SortKey;
 import javax.swing.SortOrder;
@@ -219,5 +222,18 @@ public class MitarbeiterTableData
         new RowSorter.SortKey(getColumnIndexOfField(Field.NACHNAME), SortOrder.ASCENDING),
         new RowSorter.SortKey(getColumnIndexOfField(Field.VORNAME), SortOrder.ASCENDING),
         new RowSorter.SortKey(getColumnIndexOfField(Field.GEBURTSDATUM), SortOrder.ASCENDING));
+  }
+
+  @Override
+  public Map<Integer, Comparator<?>> getComparatorsByColumnIndex() {
+    return Map.of(
+        getColumnIndexOfField(Field.NACHNAME),
+        GERMAN_TEXT_ORDER_COMPARATOR,
+        getColumnIndexOfField(Field.VORNAME),
+        GERMAN_TEXT_ORDER_COMPARATOR,
+        getColumnIndexOfField(Field.STRASSE_HAUSNUMMER),
+        GERMAN_TEXT_ORDER_COMPARATOR,
+        getColumnIndexOfField(Field.ORT),
+        GERMAN_TEXT_ORDER_COMPARATOR);
   }
 }

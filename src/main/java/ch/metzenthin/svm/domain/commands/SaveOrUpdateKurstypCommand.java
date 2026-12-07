@@ -2,7 +2,6 @@ package ch.metzenthin.svm.domain.commands;
 
 import ch.metzenthin.svm.persistence.daos.KurstypDao;
 import ch.metzenthin.svm.persistence.entities.Kurstyp;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -34,6 +33,6 @@ public class SaveOrUpdateKurstypCommand implements Command {
       Kurstyp kurstypenSaved = kurstypDao.save(kurstyp);
       bereitsErfassteKurstypen.add(kurstypenSaved);
     }
-    Collections.sort(bereitsErfassteKurstypen);
+    bereitsErfassteKurstypen.sort(Kurstyp.byKeyWithGermanTextOrder());
   }
 }

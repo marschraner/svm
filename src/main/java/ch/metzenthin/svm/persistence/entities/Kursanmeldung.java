@@ -88,7 +88,7 @@ public class Kursanmeldung extends AbstractEntity implements Comparable<Kursanme
     // aufsteigend nach Schüler und Kursen sortieren
     int result = this.schueler.compareTo(otherKursanmeldung.schueler);
     if (result == 0) {
-      result = this.kurs.compareTo(otherKursanmeldung.kurs);
+      result = Kurs.byKeyWithGermanTextOrder(true).compare(this.kurs, otherKursanmeldung.kurs);
     }
     return result;
   }

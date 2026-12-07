@@ -277,7 +277,7 @@ public class Semesterrechnung extends AbstractEntity implements Comparable<Semes
             : angemeldeteSchuelerOtherRechnungsempfaenger.get(0);
     int result = person.compareTo(otherPerson);
     if (result == 0) {
-      result = this.semester.compareTo(otherSemesterrechnung.semester);
+      result = Semester.byKey(true).compare(this.semester, otherSemesterrechnung.semester);
     }
     return result;
   }

@@ -3,7 +3,6 @@ package ch.metzenthin.svm.domain.commands;
 import ch.metzenthin.svm.persistence.daos.KursDao;
 import ch.metzenthin.svm.persistence.daos.KursLehrkraftDao;
 import ch.metzenthin.svm.persistence.entities.*;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -90,6 +89,6 @@ public class SaveOrUpdateKursCommand implements Command {
       Kurs kursSaved = kursDao.save(kurs);
       bereitsErfassteKurse.add(kursSaved);
     }
-    Collections.sort(bereitsErfassteKurse);
+    bereitsErfassteKurse.sort(Kurs.byKeyWithGermanTextOrder(true));
   }
 }

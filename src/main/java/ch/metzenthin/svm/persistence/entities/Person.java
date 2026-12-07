@@ -1,6 +1,7 @@
 package ch.metzenthin.svm.persistence.entities;
 
 import static ch.metzenthin.svm.common.utils.SimpleValidator.checkNotEmpty;
+import static ch.metzenthin.svm.domain.comparators.PersonComparator.PERSON_COMPARATOR;
 
 import ch.metzenthin.svm.common.datatypes.Anrede;
 import jakarta.persistence.CascadeType;
@@ -20,9 +21,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 import jakarta.persistence.Transient;
-import java.text.Collator;
 import java.util.Calendar;
-import java.util.Locale;
 import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
@@ -165,23 +164,7 @@ public abstract class Person extends AbstractEntity implements Comparable<Person
 
   @Override
   public int compareTo(Person otherPerson) {
-    // Alphabetische Sortierung mit Berücksichtigung von Umlauten
-    // http://50226.de/sortieren-mit-umlauten-in-java.html
-    Collator collator = Collator.getInstance(Locale.GERMAN);
-    collator.setStrength(Collator.SECONDARY); // a == A, a < Ä
-    int result = collator.compare(nachname, otherPerson.nachname);
-    if (result == 0) {
-      result = collator.compare(vorname, otherPerson.vorname);
-      if (result == 0 && adresse != null && otherPerson.adresse != null) {
-        result = collator.compare(adresse.getOrt(), otherPerson.adresse.getOrt());
-        if (result == 0
-            && adresse.getStrasse() != null
-            && otherPerson.adresse.getStrasse() != null) {
-          result = collator.compare(adresse.getStrasse(), otherPerson.adresse.getStrasse());
-        }
-      }
-    }
-    return result;
+    return PERSON_COMPARATOR.compare(this, otherPerson);
   }
 
   @Override

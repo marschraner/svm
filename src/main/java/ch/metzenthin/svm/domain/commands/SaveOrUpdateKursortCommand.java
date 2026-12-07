@@ -2,7 +2,6 @@ package ch.metzenthin.svm.domain.commands;
 
 import ch.metzenthin.svm.persistence.daos.KursortDao;
 import ch.metzenthin.svm.persistence.entities.Kursort;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -34,6 +33,6 @@ public class SaveOrUpdateKursortCommand implements Command {
       Kursort kursorteSaved = kursortDao.save(kursort);
       bereitsErfassteKursorte.add(kursorteSaved);
     }
-    Collections.sort(bereitsErfassteKursorte);
+    bereitsErfassteKursorte.sort(Kursort.byKeyWithGermanTextOrder());
   }
 }

@@ -10,7 +10,9 @@ import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JTable;
@@ -76,9 +78,14 @@ public abstract class AbstractCreateOrDeleteListPanelView<T extends AbstractCrea
     List<SortKey> sortKeys = tableModel.getSortKeys();
     if (!sortKeys.isEmpty()) {
       RowSorter<?> rowSorter = table.getRowSorter();
-      if (rowSorter instanceof TableRowSorter) {
+      if (rowSorter instanceof TableRowSorter<?> tableRowSorter) {
         // Damit nach dem Ändern oder Löschen von Rows die Tabellen-Sortierung neu berechnet wird.
-        ((TableRowSorter<?>) rowSorter).setSortsOnUpdates(true);
+        tableRowSorter.setSortsOnUpdates(true);
+
+        Map<Integer, Comparator<?>> comparators = tableModel.getComparatorsByColumnIndex();
+        for (Map.Entry<Integer, Comparator<?>> comparatorEntry : comparators.entrySet()) {
+          tableRowSorter.setComparator(comparatorEntry.getKey(), comparatorEntry.getValue());
+        }
       }
       rowSorter.setSortKeys(sortKeys);
     }

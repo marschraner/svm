@@ -3,6 +3,7 @@ package ch.metzenthin.svm.domain.model;
 import ch.metzenthin.svm.common.SvmContext;
 import ch.metzenthin.svm.common.datatypes.Listentyp;
 import ch.metzenthin.svm.domain.model.searchfields.MitarbeiterSearchFields;
+import ch.metzenthin.svm.persistence.entities.Code;
 import ch.metzenthin.svm.persistence.entities.Mitarbeiter;
 import ch.metzenthin.svm.persistence.entities.MitarbeiterCode;
 import ch.metzenthin.svm.service.EmailService;
@@ -14,7 +15,6 @@ import ch.metzenthin.svm.service.result.ExportListResult;
 import ch.metzenthin.svm.ui.componentmodel.MitarbeiterTableModel;
 import jakarta.persistence.OptimisticLockException;
 import java.io.File;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -83,7 +83,7 @@ public class MitarbeiterListModel
   private static String getMitarbeiterCodesAsString(
       MitarbeiterAndMitarbeiterCodes mitarbeiterAndMitarbeiterCodes) {
     List<MitarbeiterCode> mitarbeiterCodes = mitarbeiterAndMitarbeiterCodes.mitarbeiterCodes();
-    Collections.sort(mitarbeiterCodes);
+    mitarbeiterCodes.sort(Code.byKeyWithGermanTextOrder());
     return mitarbeiterCodes.stream()
         .map(MitarbeiterCode::getKuerzel)
         .collect(Collectors.joining(", "));

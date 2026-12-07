@@ -2,7 +2,6 @@ package ch.metzenthin.svm.domain.commands;
 
 import ch.metzenthin.svm.persistence.entities.Semester;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.GregorianCalendar;
 import java.util.List;
 
@@ -41,7 +40,7 @@ public class FindSemesterForCalendarCommand implements Command {
     if (erfassteSemester.isEmpty()) {
       return;
     }
-    Collections.sort(erfassteSemester); // ältestes Semester zuerst
+    erfassteSemester.sort(Semester.byKey(true)); // ältestes Semester zuerst ???
     for (int i = 0; i < erfassteSemester.size(); i++) {
       if ((erfassteSemester.get(i).getSemesterbeginn().before(calendar)
               || erfassteSemester.get(i).getSemesterbeginn().equals(calendar))

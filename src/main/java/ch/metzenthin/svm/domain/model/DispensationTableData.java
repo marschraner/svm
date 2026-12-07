@@ -3,7 +3,9 @@ package ch.metzenthin.svm.domain.model;
 import ch.metzenthin.svm.common.datatypes.Field;
 import ch.metzenthin.svm.persistence.entities.Dispensation;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import javax.swing.RowSorter;
 import javax.swing.RowSorter.SortKey;
 import javax.swing.SortOrder;
@@ -48,5 +50,10 @@ public class DispensationTableData extends AbstractTableData<Dispensation> {
     return List.of(
         new RowSorter.SortKey(
             getColumnIndexOfField(Field.DISPENSATIONSBEGINN), SortOrder.ASCENDING));
+  }
+
+  @Override
+  public Map<Integer, Comparator<?>> getComparatorsByColumnIndex() {
+    return Map.of();
   }
 }

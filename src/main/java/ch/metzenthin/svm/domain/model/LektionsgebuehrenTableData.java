@@ -3,7 +3,9 @@ package ch.metzenthin.svm.domain.model;
 import ch.metzenthin.svm.common.datatypes.Field;
 import ch.metzenthin.svm.persistence.entities.Lektionsgebuehren;
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import javax.swing.RowSorter;
 import javax.swing.RowSorter.SortKey;
 import javax.swing.SortOrder;
@@ -63,5 +65,10 @@ public class LektionsgebuehrenTableData extends AbstractTableData<Lektionsgebueh
   public List<SortKey> getSortKeys() {
     return List.of(
         new RowSorter.SortKey(getColumnIndexOfField(Field.LEKTIONSLAENGE), SortOrder.ASCENDING));
+  }
+
+  @Override
+  public Map<Integer, Comparator<?>> getComparatorsByColumnIndex() {
+    return Map.of();
   }
 }

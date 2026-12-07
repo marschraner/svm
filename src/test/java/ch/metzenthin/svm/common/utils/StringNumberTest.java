@@ -1,5 +1,6 @@
 package ch.metzenthin.svm.common.utils;
 
+import static ch.metzenthin.svm.common.utils.StringNumber.STRING_NUMBER_GERMAN_TEXT_ORDER_COMPARATOR;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
@@ -9,7 +10,7 @@ import org.junit.jupiter.api.Test;
 /**
  * @author Martin Schraner
  */
-class StringNumberComparatorTest {
+class StringNumberTest {
 
   @Test
   void testCompare() {
@@ -25,7 +26,7 @@ class StringNumberComparatorTest {
             "10. Klasse",
             "Vorkindergarten",
             "1. Klasse");
-    strings.sort(new StringNumberComparator());
+    strings.sort(STRING_NUMBER_GERMAN_TEXT_ORDER_COMPARATOR);
 
     List<String> stringsOrderedExpected =
         Arrays.asList(

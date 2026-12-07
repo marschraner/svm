@@ -1,8 +1,8 @@
 package ch.metzenthin.svm.domain.commands;
 
 import ch.metzenthin.svm.persistence.daos.SemesterrechnungCodeDao;
+import ch.metzenthin.svm.persistence.entities.Code;
 import ch.metzenthin.svm.persistence.entities.SemesterrechnungCode;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -37,6 +37,6 @@ public class SaveOrUpdateSemesterrechnungCodeCommand implements Command {
           semesterrechnungCodeDao.save(semesterrechnungCode);
       bereitsErfassteSemesterrechnungCodes.add(semesterrechnungCodeSaved);
     }
-    Collections.sort(bereitsErfassteSemesterrechnungCodes);
+    bereitsErfassteSemesterrechnungCodes.sort(Code.byKeyWithGermanTextOrder());
   }
 }

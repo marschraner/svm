@@ -1,5 +1,7 @@
 package ch.metzenthin.svm.domain.comparators;
 
+import static ch.metzenthin.svm.domain.comparators.PersonComparator.PERSON_COMPARATOR;
+
 import ch.metzenthin.svm.common.datatypes.Elternmithilfe;
 import ch.metzenthin.svm.persistence.entities.Maercheneinteilung;
 import ch.metzenthin.svm.persistence.entities.Person;
@@ -27,8 +29,7 @@ public class MaercheneinteilungSortByElternmithilfeComparator
         return 0;
       }
     }
-    PersonComparator personComparator = new PersonComparator();
-    int result = personComparator.compare(elternmithilfe1, elternmithilfe2);
+    int result = PERSON_COMPARATOR.compare(elternmithilfe1, elternmithilfe2);
 
     if (result == 0) {
       // 2. Sortierung nach Gruppe
@@ -39,7 +40,7 @@ public class MaercheneinteilungSortByElternmithilfeComparator
     if (result == 0) {
       // 3. Sortierung nach Schueler
       result =
-          personComparator.compare(
+          PERSON_COMPARATOR.compare(
               maercheneinteilung1.getSchueler(), maercheneinteilung2.getSchueler());
     }
 

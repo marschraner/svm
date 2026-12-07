@@ -1,9 +1,9 @@
 package ch.metzenthin.svm.persistence.entities;
 
 import static ch.metzenthin.svm.common.utils.Converter.asString;
+import static ch.metzenthin.svm.common.utils.StringNumber.STRING_NUMBER_GERMAN_TEXT_ORDER_COMPARATOR;
 
 import ch.metzenthin.svm.common.datatypes.Wochentag;
-import ch.metzenthin.svm.common.utils.StringNumberComparator;
 import ch.metzenthin.svm.common.utils.SvmProperties;
 import jakarta.persistence.*;
 import java.sql.Time;
@@ -18,7 +18,7 @@ import lombok.Setter;
 @Table(name = "Kurs")
 @Setter
 @Getter
-public class Kurs extends AbstractEntity implements Comparable<Kurs> {
+public class Kurs extends AbstractEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -158,34 +158,31 @@ public class Kurs extends AbstractEntity implements Comparable<Kurs> {
         semester, kurstyp, altersbereich, stufe, wochentag, zeitBeginn, zeitEnde, kursort);
   }
 
-  /** Note: this class has a natural ordering that is inconsistent with equals. */
-  @SuppressWarnings("java:S3776")
-  @Override
-  public int compareTo(Kurs otherKurs) {
-    Comparator<String> stringNumberComparator = new StringNumberComparator();
-    int result =
-        (neusteZuoberst
-            ? otherKurs.semester.getSemesterbeginn().compareTo(semester.getSemesterbeginn())
-            : semester.getSemesterbeginn().compareTo(otherKurs.semester.getSemesterbeginn()));
-    if (result == 0) {
-      result = kurstyp.compareTo(otherKurs.kurstyp);
-      if (result == 0) {
-        result = stringNumberComparator.compare(stufe, otherKurs.stufe);
-        if (result == 0) {
-          result = wochentag.compareTo(otherKurs.wochentag);
-          if (result == 0) {
-            result = zeitBeginn.compareTo(otherKurs.zeitBeginn);
-            if (result == 0) {
-              result = zeitEnde.compareTo(otherKurs.zeitEnde);
-              if (result == 0) {
-                result = kursort.compareTo(otherKurs.kursort);
-              }
-            }
-          }
-        }
-      }
-    }
-    return result;
+  /** Note: Natural ordering is inconsistent with equals. */
+  public static Comparator<Kurs> byKeyWithGermanTextOrder(boolean neusteZuoberst) {
+    Comparator<Calendar> calendarComparator =
+        neusteZuoberst ? Comparator.reverseOrder() : Comparator.naturalOrder();
+    return Comparator.<Kurs, Calendar>comparing(
+            kurs -> kurs.getSemester().getSemesterbeginn(), calendarComparator)
+        .thenComparing(Kurs::getKurstyp, Kurstyp.byKeyWithGermanTextOrder())
+        .thenComparing(Kurs::getStufe, STRING_NUMBER_GERMAN_TEXT_ORDER_COMPARATOR)
+        .thenComparing(Kurs::getWochentag)
+        .thenComparing(Kurs::getZeitBeginn)
+        .thenComparing(Kurs::getZeitEnde)
+        .thenComparing(Kurs::getKursort, Kursort.byKeyWithGermanTextOrder());
+  }
+
+  public static Comparator<Kurs> byKey(boolean neusteZuoberst) {
+    Comparator<Calendar> calendarComparator =
+        neusteZuoberst ? Comparator.reverseOrder() : Comparator.naturalOrder();
+    return Comparator.<Kurs, Calendar>comparing(
+            kurs -> kurs.getSemester().getSemesterbeginn(), calendarComparator)
+        .thenComparing(Kurs::getKurstyp, Kurstyp.byKey())
+        .thenComparing(Kurs::getStufe)
+        .thenComparing(Kurs::getWochentag)
+        .thenComparing(Kurs::getZeitBeginn)
+        .thenComparing(Kurs::getZeitEnde)
+        .thenComparing(Kurs::getKursort, Kursort.byKey());
   }
 
   @Transient

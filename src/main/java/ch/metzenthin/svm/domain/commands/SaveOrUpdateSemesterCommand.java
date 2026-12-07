@@ -2,7 +2,6 @@ package ch.metzenthin.svm.domain.commands;
 
 import ch.metzenthin.svm.persistence.daos.SemesterDao;
 import ch.metzenthin.svm.persistence.entities.Semester;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -34,6 +33,6 @@ public class SaveOrUpdateSemesterCommand implements Command {
       Semester semesterSaved = semesterDao.save(semester);
       bereitsErfassteSemester.add(semesterSaved);
     }
-    Collections.sort(bereitsErfassteSemester);
+    bereitsErfassteSemester.sort(Semester.byKey(true));
   }
 }

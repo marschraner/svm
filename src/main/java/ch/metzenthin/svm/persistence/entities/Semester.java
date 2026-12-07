@@ -15,7 +15,7 @@ import lombok.Setter;
 @Table(name = "Semester")
 @Setter
 @Getter
-public class Semester extends AbstractEntity implements Comparable<Semester> {
+public class Semester extends AbstractEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -116,20 +116,18 @@ public class Semester extends AbstractEntity implements Comparable<Semester> {
     return Objects.hash(schuljahr, semesterbezeichnung);
   }
 
-  @Override
-  public int compareTo(Semester otherSemester) {
-    // absteigend nach Semesterbeginn und Semesterende sortieren, d.h. neuste Einträge zuoberst
-    int result = otherSemester.semesterbeginn.compareTo(semesterbeginn);
-    if (result == 0) {
-      if (semesterende != null && otherSemester.semesterende != null) {
-        result = otherSemester.semesterende.compareTo(semesterende);
-      } else if (otherSemester.semesterende != null) {
-        result = -1;
-      } else if (semesterende != null) {
-        result = 1;
-      }
+  public static Comparator<Semester> byKey(boolean neusteZuoberst) {
+    Comparator<Calendar> calendarComparator = getCalendarComparator(neusteZuoberst);
+    return Comparator.comparing(Semester::getSemesterbeginn, calendarComparator)
+        .thenComparing(Semester::getSemesterende, calendarComparator);
+  }
+
+  private static Comparator<Calendar> getCalendarComparator(boolean neusteZuoberst) {
+    Comparator<Calendar> calendarComparator = Comparator.nullsLast(Comparator.naturalOrder());
+    if (neusteZuoberst) {
+      calendarComparator = calendarComparator.reversed();
     }
-    return result;
+    return calendarComparator;
   }
 
   @Override
@@ -139,8 +137,7 @@ public class Semester extends AbstractEntity implements Comparable<Semester> {
 
   @Transient
   public boolean isAfter(Semester otherSemester) {
-    // compareTo sortiert absteigend!
-    return compareTo(otherSemester) < 0;
+    return byKey(true).compare(this, otherSemester) < 0;
   }
 
   @Transient

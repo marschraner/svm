@@ -1,8 +1,8 @@
 package ch.metzenthin.svm.domain.commands;
 
 import ch.metzenthin.svm.persistence.daos.ElternmithilfeCodeDao;
+import ch.metzenthin.svm.persistence.entities.Code;
 import ch.metzenthin.svm.persistence.entities.ElternmithilfeCode;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -36,6 +36,6 @@ public class SaveOrUpdateElternmithilfeCodeCommand implements Command {
       ElternmithilfeCode elternmithilfeCodeSaved = elternmithilfeCodeDao.save(elternmithilfeCode);
       bereitsErfassteElternmithilfeCodes.add(elternmithilfeCodeSaved);
     }
-    Collections.sort(bereitsErfassteElternmithilfeCodes);
+    bereitsErfassteElternmithilfeCodes.sort(Code.byKeyWithGermanTextOrder());
   }
 }

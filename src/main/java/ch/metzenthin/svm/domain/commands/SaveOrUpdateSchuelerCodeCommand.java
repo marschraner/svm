@@ -1,8 +1,8 @@
 package ch.metzenthin.svm.domain.commands;
 
 import ch.metzenthin.svm.persistence.daos.SchuelerCodeDao;
+import ch.metzenthin.svm.persistence.entities.Code;
 import ch.metzenthin.svm.persistence.entities.SchuelerCode;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -36,6 +36,6 @@ public class SaveOrUpdateSchuelerCodeCommand implements Command {
       SchuelerCode schuelerCodeSaved = schuelerCodeDao.save(schuelerCode);
       bereitsErfassteSchuelerCodes.add(schuelerCodeSaved);
     }
-    Collections.sort(bereitsErfassteSchuelerCodes);
+    bereitsErfassteSchuelerCodes.sort(Code.byKeyWithGermanTextOrder());
   }
 }

@@ -1,5 +1,6 @@
 package ch.metzenthin.svm.domain.model;
 
+import ch.metzenthin.svm.persistence.entities.Code;
 import ch.metzenthin.svm.persistence.entities.Mitarbeiter;
 import ch.metzenthin.svm.persistence.entities.MitarbeiterCode;
 
@@ -16,7 +17,7 @@ public record MitarbeiterAndMitarbeiterCode(
 
     if (result == 0) {
       if (mitarbeiterCode != null && other.mitarbeiterCode != null) {
-        result = mitarbeiterCode.compareTo(other.mitarbeiterCode);
+        result = Code.byKeyWithGermanTextOrder().compare(mitarbeiterCode, other.mitarbeiterCode);
       } else if (mitarbeiterCode == null && other.mitarbeiterCode != null) {
         result = -1;
       } else if (mitarbeiterCode != null) {

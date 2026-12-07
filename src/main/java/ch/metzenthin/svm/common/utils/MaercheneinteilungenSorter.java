@@ -1,5 +1,7 @@
 package ch.metzenthin.svm.common.utils;
 
+import static ch.metzenthin.svm.common.utils.StringNumber.STRING_NUMBER_GERMAN_TEXT_ORDER_COMPARATOR;
+
 import ch.metzenthin.svm.persistence.entities.Maercheneinteilung;
 import ch.metzenthin.svm.persistence.entities.Schueler;
 import java.util.*;
@@ -17,9 +19,8 @@ public class MaercheneinteilungenSorter {
         (entry1, entry2) -> {
           int result = (entry1.getValue().getGruppe().compareTo(entry2.getValue().getGruppe()));
           if (result == 0) {
-            Comparator<String> stringNumberComparator = new StringNumberComparator();
             result =
-                stringNumberComparator.compare(
+                STRING_NUMBER_GERMAN_TEXT_ORDER_COMPARATOR.compare(
                     entry1.getValue().getRolle1(), entry2.getValue().getRolle1());
           }
           return result;

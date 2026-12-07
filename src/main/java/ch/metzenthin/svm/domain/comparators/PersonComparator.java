@@ -1,35 +1,35 @@
 package ch.metzenthin.svm.domain.comparators;
 
+import static ch.metzenthin.svm.common.utils.StringGermanTextOrder.GERMAN_TEXT_ORDER_COMPARATOR;
+
 import ch.metzenthin.svm.persistence.entities.Person;
-import java.text.Collator;
 import java.util.Comparator;
-import java.util.Locale;
 
 /**
  * @author Martin Schraner
  */
-public class PersonComparator implements Comparator<Person> {
+public record PersonComparator(Person person) {
 
-  @Override
-  public int compare(Person person1, Person person2) {
-    // Alphabetische Sortierung mit Berücksichtigung von Umlauten
-    // http://50226.de/sortieren-mit-umlauten-in-java.html
-    Collator collator = Collator.getInstance(Locale.GERMAN);
-    collator.setStrength(Collator.SECONDARY); // a == A, a < Ä
-    int result = collator.compare(person1.getNachname(), person2.getNachname());
+  private static int compare(Person person1, Person person2) {
+    int result = GERMAN_TEXT_ORDER_COMPARATOR.compare(person1.getNachname(), person2.getNachname());
     if (result == 0) {
-      result = collator.compare(person1.getVorname(), person2.getVorname());
+      result = GERMAN_TEXT_ORDER_COMPARATOR.compare(person1.getVorname(), person2.getVorname());
       if (result == 0 && person1.getAdresse() != null && person2.getAdresse() != null) {
-        result = collator.compare(person1.getAdresse().getOrt(), person2.getAdresse().getOrt());
+        result =
+            GERMAN_TEXT_ORDER_COMPARATOR.compare(
+                person1.getAdresse().getOrt(), person2.getAdresse().getOrt());
         if (result == 0
             && person1.getAdresse().getStrasse() != null
             && person2.getAdresse().getStrasse() != null) {
           result =
-              collator.compare(
+              GERMAN_TEXT_ORDER_COMPARATOR.compare(
                   person1.getAdresse().getStrasse(), person2.getAdresse().getStrasse());
         }
       }
     }
     return result;
   }
+
+  public static final Comparator<Person> PERSON_COMPARATOR =
+      Comparator.nullsFirst(PersonComparator::compare);
 }

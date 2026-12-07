@@ -143,6 +143,7 @@ public class CreateOrUpdateKursModelImpl implements CreateOrUpdateKursModel {
         kursorte.add(kursortOfKursToBeModified);
       }
     }
+    kursorte.sort(Kursort.byKeyWithGermanTextOrder());
     return kursorte.toArray(new Kursort[0]);
   }
 

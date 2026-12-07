@@ -43,9 +43,9 @@ class KursanmeldungenModelImpl extends AbstractModel implements KursanmeldungenM
         .setKursanmeldungen(schuelerDatenblattModel.getSchueler().getSortedKursanmeldungen());
   }
 
-  /*
-     @return spätestes Abmeldedatum oder null, falls es nicht abgemeldete Kurse gibt
-  */
+  /**
+   * @return spätestes Abmeldedatum oder null, falls es nicht abgemeldete Kurse gibt
+   */
   @Override
   public Calendar getSpaetestesAbmeldedatumKurseNeustesSemester(
       SchuelerDatenblattModel schuelerDatenblattModel) {
@@ -88,7 +88,7 @@ class KursanmeldungenModelImpl extends AbstractModel implements KursanmeldungenM
     for (Kursanmeldung kursanmeldung : kursanmeldungen) {
       semesters.add(kursanmeldung.getKurs().getSemester());
     }
-    Collections.sort(semesters);
+    semesters.sort(Semester.byKey(true));
     return semesters.get(0);
   }
 

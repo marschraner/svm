@@ -2,8 +2,10 @@ package ch.metzenthin.svm.domain.model;
 
 import ch.metzenthin.svm.common.datatypes.Field;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import javax.swing.RowSorter.SortKey;
 import lombok.Setter;
@@ -65,6 +67,8 @@ public abstract class AbstractTableData<T> {
   }
 
   public abstract List<SortKey> getSortKeys();
+
+  public abstract Map<Integer, Comparator<?>> getComparatorsByColumnIndex();
 
   protected int getColumnIndexOfField(Field field) {
     return columns.indexOf(field);

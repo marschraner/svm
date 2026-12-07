@@ -1,7 +1,8 @@
 package ch.metzenthin.svm.persistence.entities;
 
+import static ch.metzenthin.svm.common.utils.StringGermanTextOrder.GERMAN_TEXT_ORDER_COMPARATOR;
+
 import jakarta.persistence.*;
-import java.text.Collator;
 import java.util.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,7 +14,7 @@ import lombok.Setter;
 @Table(name = "Kursort")
 @Setter
 @Getter
-public class Kursort extends AbstractEntity implements Comparable<Kursort> {
+public class Kursort extends AbstractEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -57,13 +58,12 @@ public class Kursort extends AbstractEntity implements Comparable<Kursort> {
     return Objects.hashCode(bezeichnung);
   }
 
-  @Override
-  public int compareTo(Kursort otherKursort) {
-    // Alphabetische Sortierung mit Berücksichtigung von Umlauten
-    // http://50226.de/sortieren-mit-umlauten-in-java.html
-    Collator collator = Collator.getInstance(Locale.GERMAN);
-    collator.setStrength(Collator.SECONDARY); // a == A, a < Ä
-    return collator.compare(bezeichnung, otherKursort.bezeichnung);
+  public static Comparator<Kursort> byKeyWithGermanTextOrder() {
+    return Comparator.comparing(Kursort::getBezeichnung, GERMAN_TEXT_ORDER_COMPARATOR);
+  }
+
+  public static Comparator<Kursort> byKey() {
+    return Comparator.comparing(Kursort::getBezeichnung);
   }
 
   @Override

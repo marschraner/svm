@@ -201,7 +201,7 @@ public class Schueler extends Person {
   @Transient
   public List<SchuelerCode> getSortedSchuelerCodes() {
     List<SchuelerCode> sortedSchuelerCodes = new ArrayList<>(schuelerCodes);
-    Collections.sort(sortedSchuelerCodes);
+    sortedSchuelerCodes.sort(Code.byKeyWithGermanTextOrder());
     return sortedSchuelerCodes;
   }
 

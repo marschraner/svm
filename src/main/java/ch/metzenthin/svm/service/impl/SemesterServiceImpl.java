@@ -22,18 +22,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * @author Hans Stamm
  */
+@Slf4j
 @Service
 public class SemesterServiceImpl implements SemesterService {
-
-  private static final Logger LOGGER = LoggerFactory.getLogger(SemesterServiceImpl.class);
 
   private final SemesterrechnungService semesterrechnungService;
   private final SemesterRepository semesterRepository;
@@ -184,7 +182,7 @@ public class SemesterServiceImpl implements SemesterService {
       return new PreviousCurrentNextSemester(Optional.empty(), Optional.empty(), Optional.empty());
     }
 
-    semesterList.sort(null); // Neustes Semester zuerst
+    semesterList.sort(Semester.byKey(true)); // Neustes Semester zuerst
 
     Optional<Semester> previousSemesterOptional;
     Optional<Semester> currentSemesterOptional;
@@ -318,16 +316,16 @@ public class SemesterServiceImpl implements SemesterService {
           Semester semester, boolean updateSemesterrechnungen) {
 
     if (existsAlready(semester)) {
-      LOGGER.debug("Speichern wird abgebrochen: Semester existiert bereits: {}", semester);
+      log.debug("Speichern wird abgebrochen: Semester existiert bereits: {}", semester);
       return new SaveResultAndIdOfSavedEntity<>(SaveSemesterResult.SEMESTER_BEREITS_ERFASST, -1);
     }
 
     if (hasOverlappingPeriods(semester)) {
-      LOGGER.debug("Speichern wird abgebrochen: Semester hat überlappende Perioden: {}", semester);
+      log.debug("Speichern wird abgebrochen: Semester hat überlappende Perioden: {}", semester);
       return new SaveResultAndIdOfSavedEntity<>(
           SaveSemesterResult.SEMESTER_UEBERLAPPT_MIT_ANDEREM_SEMESTER, -1);
     }
-    LOGGER.debug("Anzahl Semester-Schulwochen: {}", semester.getAnzahlSchulwochen());
+    log.debug("Anzahl Semester-Schulwochen: {}", semester.getAnzahlSchulwochen());
 
     semester = semesterRepository.save(semester);
 

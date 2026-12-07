@@ -11,6 +11,7 @@ import ch.metzenthin.svm.domain.model.validation.ValidationResult;
 import ch.metzenthin.svm.domain.model.validation.ValidationResultsAndSubmitResult;
 import ch.metzenthin.svm.domain.model.validation.ValidationUtils;
 import ch.metzenthin.svm.persistence.entities.Adresse;
+import ch.metzenthin.svm.persistence.entities.Code;
 import ch.metzenthin.svm.persistence.entities.Mitarbeiter;
 import ch.metzenthin.svm.persistence.entities.MitarbeiterCode;
 import ch.metzenthin.svm.service.MitarbeiterCodeService;
@@ -20,7 +21,6 @@ import ch.metzenthin.svm.service.result.SaveMitarbeiterResult;
 import ch.metzenthin.svm.service.result.SaveResultAndIdOfSavedEntity;
 import jakarta.persistence.OptimisticLockException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -97,7 +97,7 @@ public class CreateOrUpdateMitarbeiterModelImpl extends CreateOrUpdatePersonMode
 
   private List<MitarbeiterCode> getMitarbeiterCodesAsSortedList() {
     List<MitarbeiterCode> mitarbeiterCodesAsList = new ArrayList<>(mitarbeiterCodes);
-    Collections.sort(mitarbeiterCodesAsList);
+    mitarbeiterCodesAsList.sort(Code.byKeyWithGermanTextOrder());
     return mitarbeiterCodesAsList;
   }
 

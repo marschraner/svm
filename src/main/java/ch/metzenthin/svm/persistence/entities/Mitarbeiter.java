@@ -145,7 +145,7 @@ public class Mitarbeiter extends Person {
 
   public List<MitarbeiterCode> getSortedMitarbeiterCodes() {
     List<MitarbeiterCode> sortedMitarbeitercodes = new ArrayList<>(mitarbeiterCodes);
-    Collections.sort(sortedMitarbeitercodes);
+    sortedMitarbeitercodes.sort(Code.byKeyWithGermanTextOrder());
     return sortedMitarbeitercodes;
   }
 

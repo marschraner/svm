@@ -6,7 +6,6 @@ import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import java.sql.Time;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -52,7 +51,7 @@ public class KursDao extends GenericDao<Kurs, Integer> {
     typedQuery.setParameter(SEMESTER_ID, semester.getSemesterId());
     List<Kurs> kurseFound = typedQuery.getResultList();
     // Sortieren gemäss compareTo in Kurs
-    Collections.sort(kurseFound);
+    kurseFound.sort(Kurs.byKeyWithGermanTextOrder(true));
     return kurseFound;
   }
 
@@ -101,7 +100,7 @@ public class KursDao extends GenericDao<Kurs, Integer> {
     }
     List<Kurs> kurseFound = typedQuery.getResultList();
     // Sortieren gemäss compareTo in Kurs
-    Collections.sort(kurseFound);
+    kurseFound.sort(Kurs.byKeyWithGermanTextOrder(true));
     return kurseFound;
   }
 

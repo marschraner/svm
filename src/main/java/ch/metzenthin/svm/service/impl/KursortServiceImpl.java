@@ -49,13 +49,18 @@ public class KursortServiceImpl implements KursortService {
   @Override
   @Transactional(readOnly = true)
   public List<Kursort> findAllKursorte() {
-    return kursortRepository.findAllOrderByBezeichnung();
+    return sort(kursortRepository.findAllOrderByBezeichnung());
+  }
+
+  private List<Kursort> sort(List<Kursort> kursorte) {
+    kursorte.sort(Kursort.byKeyWithGermanTextOrder());
+    return kursorte;
   }
 
   @Override
   @Transactional(readOnly = true)
   public List<Kursort> findSelektierbareKursorte() {
-    return kursortRepository.findBySelektierbarTrueOrderByBezeichnung();
+    return sort(kursortRepository.findBySelektierbarTrueOrderByBezeichnung());
   }
 
   @Override

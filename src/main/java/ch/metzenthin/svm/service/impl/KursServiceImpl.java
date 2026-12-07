@@ -188,7 +188,7 @@ public class KursServiceImpl implements KursService {
                     Collectors.mapping(KursIdAndLehrkraft::lehrkraft, Collectors.toList())));
 
     List<Kurs> kursList = kursRepository.findAllBySemesterId(semesterId);
-    kursList.sort(null);
+    kursList.sort(Kurs.byKeyWithGermanTextOrder(svmProperties2.isNeusteZuoberst()));
 
     List<KursAndLehrkraefteAndNumberOfKursanmeldungen>
         kursAndLehrkraefteAndNumberOfKursanmeldungenList = new ArrayList<>();

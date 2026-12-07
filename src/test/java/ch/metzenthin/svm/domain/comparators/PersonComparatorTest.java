@@ -1,5 +1,6 @@
 package ch.metzenthin.svm.domain.comparators;
 
+import static ch.metzenthin.svm.domain.comparators.PersonComparator.PERSON_COMPARATOR;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import ch.metzenthin.svm.common.datatypes.Anrede;
@@ -24,7 +25,7 @@ class PersonComparatorTest {
     persons.add(person2);
     persons.add(person3);
 
-    persons.sort(new PersonComparator());
+    persons.sort(PERSON_COMPARATOR);
 
     assertEquals(person3, persons.get(0));
     assertEquals(person2, persons.get(1));

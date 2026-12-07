@@ -15,4 +15,6 @@ public class SvmProperties2 {
   String theaterName = "Kinder- und Jugendtheater Metzenthin AG";
 
   String emailClientMultipleMailsSeparator = ";";
+
+  boolean neusteZuoberst = true;
 }

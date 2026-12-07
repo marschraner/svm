@@ -2,7 +2,6 @@ package ch.metzenthin.svm.domain.model;
 
 import ch.metzenthin.svm.persistence.entities.*;
 import ch.metzenthin.svm.ui.componentmodel.TableModel;
-import java.util.Collections;
 import java.util.List;
 import lombok.Getter;
 
@@ -32,7 +31,7 @@ public abstract class AbstractAddOrRemoveCodeAssignmentListModel<T extends Code>
   }
 
   public List<T> getAssignedCodesAsSortedList() {
-    Collections.sort(assignedCodes);
+    assignedCodes.sort(Code.byKeyWithGermanTextOrder());
     return assignedCodes;
   }
 

@@ -33,7 +33,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -161,7 +160,7 @@ public class MitarbeiterServiceImpl implements MitarbeiterService {
 
     // Sortierung MitarbeiterCodes
     for (List<MitarbeiterCode> mitarbeiterCodes : mitarbeiterIdAndMitarbeiterCodesMap.values()) {
-      Collections.sort(mitarbeiterCodes);
+      mitarbeiterCodes.sort(Code.byKeyWithGermanTextOrder());
     }
 
     return mitarbeiterIdAndMitarbeiterCodesMap.entrySet().stream()
@@ -556,9 +555,9 @@ public class MitarbeiterServiceImpl implements MitarbeiterService {
               mitarbeiter.getVorname(),
               nullAsEmptyString(mitarbeiter.getFestnetz()),
               nullAsEmptyString(asString(mitarbeiter.getGeburtsdatum())),
-              (!vertretungsmoeglichkeitenSplitLines.isEmpty())
-                  ? vertretungsmoeglichkeitenSplitLines.get(0)
-                  : ""),
+              vertretungsmoeglichkeitenSplitLines.isEmpty()
+                  ? ""
+                  : vertretungsmoeglichkeitenSplitLines.get(0)),
           List.of(
               "",
               adresse == null ? "" : nullAsEmptyString(adresse.getStrHausnummer()),

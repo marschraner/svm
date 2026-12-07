@@ -1,5 +1,6 @@
 package ch.metzenthin.svm.service.impl;
 
+import ch.metzenthin.svm.persistence.entities.Code;
 import ch.metzenthin.svm.persistence.entities.Schueler;
 import ch.metzenthin.svm.persistence.entities.SchuelerCode;
 import ch.metzenthin.svm.persistence.entities.SchuelerSchuelerCode;
@@ -53,7 +54,7 @@ public class SchuelerSchuelerCodeServiceImpl implements SchuelerSchuelerCodeServ
   public List<SchuelerCode> findAssignedSchuelerCodesBySchuelerId(int schuelerId) {
     List<SchuelerCode> schuelerCodes =
         schuelerSchuelerCodeRepository.findSchuelerCodesBySchuelerId(schuelerId);
-    schuelerCodes.sort(null);
+    schuelerCodes.sort(Code.byKeyWithGermanTextOrder());
     return schuelerCodes;
   }
 
@@ -63,7 +64,7 @@ public class SchuelerSchuelerCodeServiceImpl implements SchuelerSchuelerCodeServ
     List<SchuelerCode> schuelerCodes =
         schuelerSchuelerCodeRepository.findNotExistingSelektierbareSchuelerCodesBySchuelerId(
             schuelerId);
-    schuelerCodes.sort(null);
+    schuelerCodes.sort(Code.byKeyWithGermanTextOrder());
     return schuelerCodes;
   }
 

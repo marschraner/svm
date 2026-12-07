@@ -2,8 +2,10 @@ package ch.metzenthin.svm.ui.componentmodel;
 
 import ch.metzenthin.svm.domain.model.AbstractTableData;
 import java.io.Serial;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import javax.swing.RowSorter;
 import javax.swing.table.AbstractTableModel;
@@ -100,5 +102,9 @@ public class TableModel<T extends AbstractTableData<U>, U> extends AbstractTable
 
   public List<RowSorter.SortKey> getSortKeys() {
     return tableData.getSortKeys();
+  }
+
+  public Map<Integer, Comparator<?>> getComparatorsByColumnIndex() {
+    return tableData.getComparatorsByColumnIndex();
   }
 }
