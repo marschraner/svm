@@ -8,7 +8,7 @@ import ch.metzenthin.svm.common.datatypes.ListenExportTyp;
 import ch.metzenthin.svm.common.datatypes.Semesterbezeichnung;
 import ch.metzenthin.svm.ui.componentmodel.SchuelerSuchenTableModel;
 import ch.metzenthin.svm.ui.components.EmailSchuelerListeDialog;
-import ch.metzenthin.svm.ui.components.ListenExportDialogOld;
+import ch.metzenthin.svm.ui.components.ListenExportOldDialog;
 import ch.metzenthin.svm.ui.components.SchuelerDatenblattOldPanel;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -228,11 +228,11 @@ public class SchuelerSuchenResultController {
           "Nicht alle Einträge selektiert",
           JOptionPane.INFORMATION_MESSAGE);
     }
-    ListenExportDialogOld listenExportDialogOld =
-        new ListenExportDialogOld(
+    ListenExportOldDialog listenExportOldDialog =
+        new ListenExportOldDialog(
             svmContext, schuelerSuchenTableModel, null, null, null, ListenExportTyp.SCHUELER);
-    listenExportDialogOld.pack();
-    listenExportDialogOld.setVisible(true);
+    listenExportOldDialog.pack();
+    listenExportOldDialog.setVisible(true);
     btnExportieren.setFocusPainted(false);
   }
 

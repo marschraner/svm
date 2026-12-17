@@ -9,7 +9,7 @@ import ch.metzenthin.svm.domain.model.SemesterrechnungBearbeitenModel;
 import ch.metzenthin.svm.domain.model.SemesterrechnungenModel;
 import ch.metzenthin.svm.ui.componentmodel.*;
 import ch.metzenthin.svm.ui.components.EmailSemesterrechnungenDialog;
-import ch.metzenthin.svm.ui.components.ListenExportDialogOld;
+import ch.metzenthin.svm.ui.components.ListenExportOldDialog;
 import ch.metzenthin.svm.ui.components.RechnungsdatumErfassenDialog;
 import ch.metzenthin.svm.ui.components.SemesterrechnungBearbeitenPanel;
 import java.awt.*;
@@ -347,16 +347,16 @@ public class SemesterrechnungenController {
           "Nicht alle Einträge selektiert",
           JOptionPane.INFORMATION_MESSAGE);
     }
-    ListenExportDialogOld listenExportDialogOld =
-        new ListenExportDialogOld(
+    ListenExportOldDialog listenExportOldDialog =
+        new ListenExportOldDialog(
             svmContext,
             null,
             null,
             null,
             semesterrechnungenTableModel,
             ListenExportTyp.SEMESTERRECHNUNGEN);
-    listenExportDialogOld.pack();
-    listenExportDialogOld.setVisible(true);
+    listenExportOldDialog.pack();
+    listenExportOldDialog.setVisible(true);
     btnExportieren.setFocusPainted(false);
   }
 

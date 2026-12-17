@@ -16,7 +16,7 @@ import javax.swing.plaf.FontUIResource;
 import javax.swing.text.StyleContext;
 
 @SuppressWarnings({"java:S100", "java:S1450"})
-public class ListenExportDialogOld extends JDialog {
+public class ListenExportOldDialog extends JDialog {
 
   // Schalter zur Aktivierung des Default-Button (nicht dynamisch)
   private static final boolean DEFAULT_BUTTON_ENABLED = false;
@@ -33,7 +33,7 @@ public class ListenExportDialogOld extends JDialog {
   private JButton btnOk;
   private JButton btnAbbrechen;
 
-  public ListenExportDialogOld(
+  public ListenExportOldDialog(
       SvmContext svmContext,
       SchuelerSuchenTableModel schuelerSuchenTableModel,
       MitarbeitersTableModel mitarbeitersTableModel,
