@@ -263,7 +263,7 @@ public class CreateOrUpdateSemesterModelImpl implements CreateOrUpdateSemesterMo
         || !ferienende2AndConversionResult.isValid()) {
       return false;
     }
-    return semesterService.checkIfUpdateAffectsSemesterrechnungen(
+    return semesterService.checkWhetherUpdateAffectsSemesterrechnungen(
         semester.getSemesterId(),
         ferienende1AndConversionResult.convertedValue(),
         semesterendeAndConversionResult.convertedValue(),

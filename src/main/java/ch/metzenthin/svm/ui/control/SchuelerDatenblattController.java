@@ -2,9 +2,11 @@ package ch.metzenthin.svm.ui.control;
 
 import ch.metzenthin.svm.common.SvmContext;
 import ch.metzenthin.svm.domain.model.DispensationListModel;
+import ch.metzenthin.svm.domain.model.KursanmeldungListModel;
 import ch.metzenthin.svm.domain.model.SchuelerCodeAssignmentListModel;
 import ch.metzenthin.svm.domain.model.SchuelerDatenblattModel;
 import ch.metzenthin.svm.listener.DispensationenZurueckListener;
+import ch.metzenthin.svm.listener.KursanmeldungenZurueckListener;
 import ch.metzenthin.svm.listener.SchuelerCodesZurueckListener;
 import ch.metzenthin.svm.ui.componentmodel.*;
 import ch.metzenthin.svm.ui.components.*;
@@ -17,7 +19,9 @@ import lombok.Setter;
  * @author Hans Stamm
  */
 public class SchuelerDatenblattController
-    implements SchuelerCodesZurueckListener, DispensationenZurueckListener {
+    implements SchuelerCodesZurueckListener,
+        DispensationenZurueckListener,
+        KursanmeldungenZurueckListener {
 
   public static final String DATENBLATT = "Datenblatt";
 
@@ -981,31 +985,15 @@ public class SchuelerDatenblattController
     btnKurseBearbeiten.addActionListener(e -> onKurseBearbeiten());
   }
 
-  @SuppressWarnings("ExtractMethodRecommender")
   private void onKurseBearbeiten() {
-    KursanmeldungenTableModel kursanmeldungenTableModel =
-        new KursanmeldungenTableModel(schuelerDatenblattModel.getKurseinteilungenTableData());
-    String titel =
-        "Kurse "
-            + schuelerDatenblattModel.getSchuelerVorname()
-            + " "
-            + schuelerDatenblattModel.getSchuelerNachname();
-    KursanmeldungPanel kursanmeldungPanel =
-        new KursanmeldungPanel(
-            svmContext,
-            kursanmeldungenTableModel,
-            schuelerDatenblattModel,
-            schuelerSuchenTableModel,
-            schuelerSuchenResultTable,
-            selectedRow,
-            isFromSchuelerSuchenResult,
-            titel);
-    kursanmeldungPanel.addNextPanelListener(nextPanelListener);
-    kursanmeldungPanel.addCloseListener(closeListener);
-    kursanmeldungPanel.addZurueckZuSchuelerSuchenListener(zurueckZuSchuelerSuchenListener);
+    String title = "Kurse " + getSchuelerVornameNachname();
+    KursanmeldungListModel kursanmeldungListModel =
+        schuelerDatenblattModel.createKursanmeldungListModel();
+    KursanmeldungListController kursanmeldungListController =
+        new KursanmeldungListController(svmContext, kursanmeldungListModel, title, this);
     nextPanelListener.actionPerformed(
         new ActionEvent(
-            new Object[] {kursanmeldungPanel.$$$getRootComponent$$$(), "Kurse"},
+            new Object[] {kursanmeldungListController.getView().getRootComponent(), "Kurse"},
             ActionEvent.ACTION_PERFORMED,
             "Kurse"));
   }
@@ -1091,5 +1079,16 @@ public class SchuelerDatenblattController
             new Object[] {datenblattRootComponent, DATENBLATT},
             ActionEvent.ACTION_PERFORMED,
             "Zurück von Dispensationen zu Datenblatt"));
+  }
+
+  @Override
+  public void onKursanmeldungenZurueck() {
+    setLabelSemesterKurseValue();
+    setLabelKurseValue();
+    nextPanelListener.actionPerformed(
+        new ActionEvent(
+            new Object[] {datenblattRootComponent, DATENBLATT},
+            ActionEvent.ACTION_PERFORMED,
+            "Zurück von Kurse zu Datenblatt"));
   }
 }

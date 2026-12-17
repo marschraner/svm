@@ -22,18 +22,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * @author Hans Stamm
  */
+@Slf4j
 @Service
 public class SemesterServiceImpl implements SemesterService {
-
-  private static final Logger LOGGER = LoggerFactory.getLogger(SemesterServiceImpl.class);
 
   private final SemesterrechnungService semesterrechnungService;
   private final SemesterRepository semesterRepository;
@@ -49,8 +47,14 @@ public class SemesterServiceImpl implements SemesterService {
   }
 
   @Override
+  public boolean checkWhetherSemesterIsInPast(Semester semester) {
+    Calendar now = new GregorianCalendar();
+    return semester.getSemesterende().before(now);
+  }
+
+  @Override
   @Transactional(readOnly = true)
-  public boolean checkIfUpdateAffectsSemesterrechnungen(
+  public boolean checkWhetherUpdateAffectsSemesterrechnungen(
       Integer semesterId,
       Calendar semesterbeginn,
       Calendar semesterende,
@@ -173,6 +177,13 @@ public class SemesterServiceImpl implements SemesterService {
     }
     return new Semester(
         naechstesSchuljahr, naechsteSemesterbezeichnung, null, null, null, null, null, null);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public PreviousCurrentNextSemester determinePreviousCurrentNextSemesterFor(Calendar calendar) {
+    List<Semester> semesterList = semesterRepository.findAll();
+    return determinePreviousCurrentNextSemesterFor(calendar, semesterList);
   }
 
   @SuppressWarnings("java:S3776")
@@ -318,16 +329,16 @@ public class SemesterServiceImpl implements SemesterService {
           Semester semester, boolean updateSemesterrechnungen) {
 
     if (existsAlready(semester)) {
-      LOGGER.debug("Speichern wird abgebrochen: Semester existiert bereits: {}", semester);
+      log.debug("Speichern wird abgebrochen: Semester existiert bereits: {}", semester);
       return new SaveResultAndIdOfSavedEntity<>(SaveSemesterResult.SEMESTER_BEREITS_ERFASST, -1);
     }
 
     if (hasOverlappingPeriods(semester)) {
-      LOGGER.debug("Speichern wird abgebrochen: Semester hat überlappende Perioden: {}", semester);
+      log.debug("Speichern wird abgebrochen: Semester hat überlappende Perioden: {}", semester);
       return new SaveResultAndIdOfSavedEntity<>(
           SaveSemesterResult.SEMESTER_UEBERLAPPT_MIT_ANDEREM_SEMESTER, -1);
     }
-    LOGGER.debug("Anzahl Semester-Schulwochen: {}", semester.getAnzahlSchulwochen());
+    log.debug("Anzahl Semester-Schulwochen: {}", semester.getAnzahlSchulwochen());
 
     semester = semesterRepository.save(semester);
 

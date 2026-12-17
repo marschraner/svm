@@ -3,6 +3,7 @@ package ch.metzenthin.svm.domain.model;
 import ch.metzenthin.svm.persistence.entities.Dispensation;
 import ch.metzenthin.svm.persistence.entities.ElternmithilfeCode;
 import ch.metzenthin.svm.persistence.entities.Kurs;
+import ch.metzenthin.svm.persistence.entities.Kursanmeldung;
 import ch.metzenthin.svm.persistence.entities.Kursort;
 import ch.metzenthin.svm.persistence.entities.Kurstyp;
 import ch.metzenthin.svm.persistence.entities.Lektionsgebuehren;
@@ -13,11 +14,13 @@ import ch.metzenthin.svm.persistence.entities.Schueler;
 import ch.metzenthin.svm.persistence.entities.SchuelerCode;
 import ch.metzenthin.svm.persistence.entities.Semester;
 import ch.metzenthin.svm.persistence.entities.SemesterrechnungCode;
+import ch.metzenthin.svm.service.AnmeldungService;
 import ch.metzenthin.svm.service.DispensationService;
 import ch.metzenthin.svm.service.ElternmithilfeCodeService;
 import ch.metzenthin.svm.service.EmailService;
 import ch.metzenthin.svm.service.KursLehrkraftService;
 import ch.metzenthin.svm.service.KursService;
+import ch.metzenthin.svm.service.KursanmeldungService;
 import ch.metzenthin.svm.service.KursortService;
 import ch.metzenthin.svm.service.KurstypService;
 import ch.metzenthin.svm.service.LektionsgebuehrenService;
@@ -57,6 +60,8 @@ public class ModelFactoryImpl implements ModelFactory {
   private final MitarbeiterMitarbeiterCodeService mitarbeiterMitarbeiterCodeService;
   private final EmailService emailService;
   private final DispensationService dispensationService;
+  private final KursanmeldungService kursanmeldungService;
+  private final AnmeldungService anmeldungService;
 
   public ModelFactoryImpl(
       SchuelerSchuelerCodeService schuelerSchuelerCodeService,
@@ -75,7 +80,9 @@ public class ModelFactoryImpl implements ModelFactory {
       KursLehrkraftService kursLehrkraftService,
       MitarbeiterMitarbeiterCodeService mitarbeiterMitarbeiterCodeService,
       EmailService emailService,
-      DispensationService dispensationService) {
+      DispensationService dispensationService,
+      KursanmeldungService kursanmeldungService,
+      AnmeldungService anmeldungService) {
     this.schuelerSchuelerCodeService = schuelerSchuelerCodeService;
     this.kursService = kursService;
     this.kursortService = kursortService;
@@ -93,6 +100,8 @@ public class ModelFactoryImpl implements ModelFactory {
     this.mitarbeiterMitarbeiterCodeService = mitarbeiterMitarbeiterCodeService;
     this.emailService = emailService;
     this.dispensationService = dispensationService;
+    this.kursanmeldungService = kursanmeldungService;
+    this.anmeldungService = anmeldungService;
   }
 
   @Override
@@ -108,7 +117,12 @@ public class ModelFactoryImpl implements ModelFactory {
   @Override
   public SchuelerDatenblattModel createSchuelerDatenblattModel(Schueler schueler) {
     return new SchuelerDatenblattModelImpl(
-        schueler, this, schuelerSchuelerCodeService, dispensationService);
+        schueler,
+        this,
+        schuelerSchuelerCodeService,
+        dispensationService,
+        kursanmeldungService,
+        semesterService);
   }
 
   @Override
@@ -302,8 +316,27 @@ public class ModelFactoryImpl implements ModelFactory {
   }
 
   @Override
+  public KursanmeldungListModel createKursanmeldungListModel(Schueler schueler) {
+    return new KursanmeldungListModel(schueler, kursanmeldungService);
+  }
+
+  @Override
   public KursanmeldungErfassenModel createKursanmeldungErfassenModel() {
     return new KursanmeldungErfassenModelImpl();
+  }
+
+  @Override
+  public CreateOrUpdateKursanmeldungModel createCreateOrUpdateKursanmeldungModel(
+      Schueler schueler, Optional<Kursanmeldung> kursanmeldungOptional) {
+    return new CreateOrUpdateKursanmeldungModelImpl(
+        schueler,
+        kursanmeldungOptional,
+        kursanmeldungService,
+        anmeldungService,
+        kursService,
+        semesterService,
+        mitarbeiterService,
+        kursLehrkraftService);
   }
 
   @Override

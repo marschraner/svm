@@ -49,4 +49,11 @@ public class ComboBoxWithErrorLabelComponent<T> {
   public void setErrorLabelVisible(boolean visible) {
     errorLabel.setVisible(visible);
   }
+
+  public void setEnabled(boolean enabled) {
+    comboBox.setEnabled(enabled);
+    if (!enabled) {
+      setErrorLabelVisible(false);
+    }
+  }
 }

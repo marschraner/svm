@@ -13,6 +13,8 @@ public interface SchuelerDatenblattModel {
 
   DispensationListModel createDispensationListModel();
 
+  KursanmeldungListModel createKursanmeldungListModel();
+
   String getSchuelerNachname();
 
   String getSchuelerVorname();
@@ -84,8 +86,6 @@ public interface SchuelerDatenblattModel {
   String getZusatzattribut();
 
   String getBemerkungenMaerchen();
-
-  KursanmeldungenTableData getKurseinteilungenTableData();
 
   MaercheneinteilungenTableData getMaercheneinteilungenTableData();
 

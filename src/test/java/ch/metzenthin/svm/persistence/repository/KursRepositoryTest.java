@@ -104,22 +104,45 @@ class KursRepositoryTest {
     assertEquals(0, numberOfKurseFound);
   }
 
-  private Time createTime(String timeAsString) {
-    SimpleDateFormat sdf = new SimpleDateFormat("hh:mm:ss");
-    Date date;
-    try {
-      date = sdf.parse(timeAsString);
-    } catch (ParseException e) {
-      throw new RuntimeException(e);
-    }
-    return new Time(date.getTime());
-  }
-
   @Test
   void testFindSemesterByKursId() {
     Optional<Semester> semesterOptional = kursRepository.findSemesterByKursId(401);
     assertTrue(semesterOptional.isPresent());
     assertEquals(101, semesterOptional.get().getSemesterId());
+  }
+
+  @Test
+  void testfindBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftId() {
+    Optional<Kurs> kursOptional;
+    kursOptional =
+        kursRepository.findBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftId(
+            101, Wochentag.MONTAG, createTime("14:00:00"), 510);
+    assertTrue(kursOptional.isPresent());
+
+    kursOptional =
+        kursRepository.findBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftId(
+            101, Wochentag.MONTAG, createTime("14:00:00"), 511);
+    assertFalse(kursOptional.isPresent());
+
+    kursOptional =
+        kursRepository.findBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftId(
+            101, Wochentag.MONTAG, createTime("15:00:00"), 510);
+    assertFalse(kursOptional.isPresent());
+
+    kursOptional =
+        kursRepository.findBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftId(
+            102, Wochentag.FREITAG, createTime("14:00:00"), 508);
+    assertTrue(kursOptional.isPresent());
+
+    kursOptional =
+        kursRepository.findBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftId(
+            102, Wochentag.FREITAG, createTime("14:00:00"), 509);
+    assertTrue(kursOptional.isPresent());
+
+    kursOptional =
+        kursRepository.findBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftId(
+            102, Wochentag.FREITAG, createTime("14:00:00"), 507);
+    assertFalse(kursOptional.isPresent());
   }
 
   @Test
@@ -129,5 +152,16 @@ class KursRepositoryTest {
     kursLehrkraftRepository.deleteByKursId(401);
     kursRepository.deleteByKursId(401);
     assertFalse(kursRepository.existsById(401));
+  }
+
+  private Time createTime(String timeAsString) {
+    SimpleDateFormat sdf = new SimpleDateFormat("hh:mm:ss");
+    Date date;
+    try {
+      date = sdf.parse(timeAsString);
+    } catch (ParseException e) {
+      throw new RuntimeException(e);
+    }
+    return new Time(date.getTime());
   }
 }

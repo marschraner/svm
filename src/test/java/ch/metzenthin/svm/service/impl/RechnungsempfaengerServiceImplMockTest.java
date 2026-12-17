@@ -74,7 +74,8 @@ class RechnungsempfaengerServiceImplMockTest {
         rechnungsempfaengerService.calculateMaxAnzahlWochen(rechnungsempfaenger, semester);
     assertEquals(21, calculateMaxAnzahlWochenKursanmeldungenResult.maxAnzahlWochen());
     assertFalse(
-        calculateMaxAnzahlWochenKursanmeldungenResult.kursanmeldungenWithDifferentAnzahlWochen());
+        calculateMaxAnzahlWochenKursanmeldungenResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
   }
 
   @Test
@@ -96,7 +97,8 @@ class RechnungsempfaengerServiceImplMockTest {
         rechnungsempfaengerService.calculateMaxAnzahlWochen(rechnungsempfaenger, semester);
     assertEquals(21, calculateMaxAnzahlWochenKursanmeldungenResult.maxAnzahlWochen());
     assertFalse(
-        calculateMaxAnzahlWochenKursanmeldungenResult.kursanmeldungenWithDifferentAnzahlWochen());
+        calculateMaxAnzahlWochenKursanmeldungenResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
   }
 
   @Test
@@ -125,7 +127,8 @@ class RechnungsempfaengerServiceImplMockTest {
         rechnungsempfaengerService.calculateMaxAnzahlWochen(rechnungsempfaenger, semester);
     assertEquals(20, calculateMaxAnzahlWochenKursanmeldungenResult.maxAnzahlWochen());
     assertFalse(
-        calculateMaxAnzahlWochenKursanmeldungenResult.kursanmeldungenWithDifferentAnzahlWochen());
+        calculateMaxAnzahlWochenKursanmeldungenResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
   }
 
   @Test
@@ -154,7 +157,8 @@ class RechnungsempfaengerServiceImplMockTest {
         rechnungsempfaengerService.calculateMaxAnzahlWochen(rechnungsempfaenger, semester);
     assertEquals(30, calculateMaxAnzahlWochenKursanmeldungenResult.maxAnzahlWochen());
     assertTrue(
-        calculateMaxAnzahlWochenKursanmeldungenResult.kursanmeldungenWithDifferentAnzahlWochen());
+        calculateMaxAnzahlWochenKursanmeldungenResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
   }
 
   @Test

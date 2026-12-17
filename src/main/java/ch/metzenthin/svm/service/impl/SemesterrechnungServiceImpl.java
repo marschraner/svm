@@ -9,6 +9,7 @@ import ch.metzenthin.svm.persistence.repository.LektionsgebuehrenRepository;
 import ch.metzenthin.svm.persistence.repository.SemesterrechnungRepository;
 import ch.metzenthin.svm.service.RechnungsempfaengerService;
 import ch.metzenthin.svm.service.SemesterrechnungService;
+import ch.metzenthin.svm.service.result.CalculateAndUpdateAnzahlWochenAndWochenbetragResult;
 import ch.metzenthin.svm.service.result.CalculateMaxAnzahlWochenKursanmeldungenResult;
 import ch.metzenthin.svm.service.result.CalculateWochenbetragKurseResult;
 import java.math.BigDecimal;
@@ -23,6 +24,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SemesterrechnungServiceImpl implements SemesterrechnungService {
+
+  private record CalculateAndUpdateAnzahlWochenResult(
+      boolean anzahlWochenSemesterrechnungUpdated,
+      boolean kursanmeldungenMitUnterschiedlicherAnzahlWochen) {}
+
+  record CalculateAndUpdateSemesterrechnungCurrentSemesterResult(
+      boolean semesterrechnungUpdated, boolean kursanmeldungenMitUnterschiedlicherAnzahlWochen) {}
 
   private static final Logger LOGGER = LoggerFactory.getLogger(SemesterrechnungServiceImpl.class);
 
@@ -70,9 +78,10 @@ public class SemesterrechnungServiceImpl implements SemesterrechnungService {
         continue;
       }
 
-      boolean semesterrechnungUpdated = calculateAndUpdateAnzahlWochen(semesterrechnung, semester);
+      CalculateAndUpdateAnzahlWochenResult calculateAndUpdateAnzahlWochenResult =
+          calculateAndUpdateAnzahlWochen(semesterrechnung, semester);
 
-      if (semesterrechnungUpdated) {
+      if (calculateAndUpdateAnzahlWochenResult.anzahlWochenSemesterrechnungUpdated()) {
         semesterrechnungUpdatedCount++;
         semesterrechnungRepository.save(semesterrechnung);
       }
@@ -85,10 +94,11 @@ public class SemesterrechnungServiceImpl implements SemesterrechnungService {
   @SuppressWarnings("OptionalIsPresent")
   @Override
   @Transactional
-  public int calculateAndUpdateAnzahlWochenAndWochenbetrag(
-      Semester currentSemester,
-      Optional<Semester> nextSemesterOptional,
-      Angehoeriger rechnungsempfaenger) {
+  public CalculateAndUpdateAnzahlWochenAndWochenbetragResult
+      calculateAndUpdateAnzahlWochenAndWochenbetrag(
+          Semester currentSemester,
+          Optional<Semester> nextSemesterOptional,
+          Angehoeriger rechnungsempfaenger) {
     if (LOGGER.isDebugEnabled()) {
       String nextSemesterInfo =
           (nextSemesterOptional.isPresent())
@@ -109,6 +119,7 @@ public class SemesterrechnungServiceImpl implements SemesterrechnungService {
     }
 
     int numberOfSemesterrechnungenUpdated = 0;
+    boolean kursanmeldungenMitUnterschiedlicherAnzahlWochen = false;
 
     // Lektionsgebühren
     Map<Integer, BigDecimal[]> lektionsgebuehrenMap = getLektionsgebuehrenByLektionslaengeMap();
@@ -120,10 +131,16 @@ public class SemesterrechnungServiceImpl implements SemesterrechnungService {
     if (semesterrechnungCurrentSemesterOptional.isPresent()) {
       Semesterrechnung semesterrechnungCurrentSemester =
           semesterrechnungCurrentSemesterOptional.get();
-      if (calculateAndUpdateSemesterrechnungCurrentSemester(
-          currentSemester, semesterrechnungCurrentSemester, lektionsgebuehrenMap)) {
+      CalculateAndUpdateSemesterrechnungCurrentSemesterResult
+          calculateAndUpdateSemesterrechnungCurrentSemesterResult =
+              calculateAndUpdateSemesterrechnungCurrentSemester(
+                  currentSemester, semesterrechnungCurrentSemester, lektionsgebuehrenMap);
+      if (calculateAndUpdateSemesterrechnungCurrentSemesterResult.semesterrechnungUpdated()) {
         numberOfSemesterrechnungenUpdated++;
       }
+      kursanmeldungenMitUnterschiedlicherAnzahlWochen =
+          calculateAndUpdateSemesterrechnungCurrentSemesterResult
+              .kursanmeldungenMitUnterschiedlicherAnzahlWochen();
     }
 
     if (nextSemesterOptional.isPresent()) {
@@ -140,23 +157,27 @@ public class SemesterrechnungServiceImpl implements SemesterrechnungService {
       }
     }
 
-    return numberOfSemesterrechnungenUpdated;
+    return new CalculateAndUpdateAnzahlWochenAndWochenbetragResult(
+        kursanmeldungenMitUnterschiedlicherAnzahlWochen, numberOfSemesterrechnungenUpdated);
   }
 
-  private boolean calculateAndUpdateAnzahlWochen(
+  private CalculateAndUpdateAnzahlWochenResult calculateAndUpdateAnzahlWochen(
       Semesterrechnung semesterrechnung, Semester semester) {
     CalculateMaxAnzahlWochenKursanmeldungenResult calculateMaxAnzahlWochenKursanmeldungenResult =
         rechnungsempfaengerService.calculateMaxAnzahlWochen(
             semesterrechnung.getRechnungsempfaenger(), semester);
 
-    boolean isSemesterrechnungVorrechnungUpdated =
+    boolean isAnzahlWochenVorrechnungUpdated =
         setAnzahlWochenVorrechnung(
             semesterrechnung, calculateMaxAnzahlWochenKursanmeldungenResult.maxAnzahlWochen());
 
-    boolean isSemesterrechnungNachrechnungUpdated =
+    boolean isAnzahlWochenNachrechnungUpdated =
         setAnzahlWochenNachrechnung(
             semesterrechnung, calculateMaxAnzahlWochenKursanmeldungenResult.maxAnzahlWochen());
-    return isSemesterrechnungVorrechnungUpdated || isSemesterrechnungNachrechnungUpdated;
+    return new CalculateAndUpdateAnzahlWochenResult(
+        isAnzahlWochenVorrechnungUpdated || isAnzahlWochenNachrechnungUpdated,
+        calculateMaxAnzahlWochenKursanmeldungenResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
   }
 
   static boolean setAnzahlWochenVorrechnung(
@@ -193,12 +214,13 @@ public class SemesterrechnungServiceImpl implements SemesterrechnungService {
     return false;
   }
 
-  boolean calculateAndUpdateSemesterrechnungCurrentSemester(
-      Semester currentSemester,
-      Semesterrechnung semesterrechnungCurrentSemester,
-      Map<Integer, BigDecimal[]> lektionsgebuehrenMap) {
+  CalculateAndUpdateSemesterrechnungCurrentSemesterResult
+      calculateAndUpdateSemesterrechnungCurrentSemester(
+          Semester currentSemester,
+          Semesterrechnung semesterrechnungCurrentSemester,
+          Map<Integer, BigDecimal[]> lektionsgebuehrenMap) {
     // Vorrechnung und Nachrechnung: Berechnung und Update Anzahl Wochen
-    boolean isAnzahlWochenUpdated =
+    CalculateAndUpdateAnzahlWochenResult calculateAndUpdateAnzahlWochenResult =
         calculateAndUpdateAnzahlWochen(semesterrechnungCurrentSemester, currentSemester);
 
     // Nachrechnung: Berechnung und Update des Wochenbetrags
@@ -213,11 +235,14 @@ public class SemesterrechnungServiceImpl implements SemesterrechnungService {
     }
 
     // Update Semesterrechnung jetziges Semester
-    if (isAnzahlWochenUpdated || isWochenbetragUpdated) {
+    if (calculateAndUpdateAnzahlWochenResult.anzahlWochenSemesterrechnungUpdated()
+        || isWochenbetragUpdated) {
       saveOrDeleteSemesterrechnung(semesterrechnungCurrentSemester);
-      return true;
+      return new CalculateAndUpdateSemesterrechnungCurrentSemesterResult(
+          true,
+          calculateAndUpdateAnzahlWochenResult.kursanmeldungenMitUnterschiedlicherAnzahlWochen());
     }
-    return false;
+    return new CalculateAndUpdateSemesterrechnungCurrentSemesterResult(false, false);
   }
 
   boolean calculateAndUpdateSemesterrechnungNextSemester(

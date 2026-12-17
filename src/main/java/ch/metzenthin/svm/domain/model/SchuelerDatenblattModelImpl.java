@@ -13,7 +13,9 @@ import ch.metzenthin.svm.common.utils.SvmProperties;
 import ch.metzenthin.svm.domain.commands.*;
 import ch.metzenthin.svm.persistence.entities.*;
 import ch.metzenthin.svm.service.DispensationService;
+import ch.metzenthin.svm.service.KursanmeldungService;
 import ch.metzenthin.svm.service.SchuelerSchuelerCodeService;
+import ch.metzenthin.svm.service.SemesterService;
 import ch.metzenthin.svm.ui.componentmodel.SchuelerSuchenTableModel;
 import java.sql.Time;
 import java.util.*;
@@ -29,18 +31,24 @@ public class SchuelerDatenblattModelImpl implements SchuelerDatenblattModel {
   private final ModelFactory modelFactory;
   private final SchuelerSchuelerCodeService schuelerSchuelerCodeService;
   private final DispensationService dispensationService;
+  private final KursanmeldungService kursanmeldungService;
+  private final SemesterService semesterService;
 
   public SchuelerDatenblattModelImpl(
       Schueler schueler,
       ModelFactory modelFactory,
       SchuelerSchuelerCodeService schuelerSchuelerCodeService,
-      DispensationService dispensationService) {
+      DispensationService dispensationService,
+      KursanmeldungService kursanmeldungService,
+      SemesterService semesterService) {
     this.schueler = schueler;
     this.aktuelleMaercheneinteilung =
         determineAktuelleMaercheneinteilung(schueler.getSortedMaercheneinteilungen());
     this.modelFactory = modelFactory;
     this.schuelerSchuelerCodeService = schuelerSchuelerCodeService;
     this.dispensationService = dispensationService;
+    this.kursanmeldungService = kursanmeldungService;
+    this.semesterService = semesterService;
     Properties svmProperties = SvmProperties.getSvmProperties();
     neusteZuoberst = !svmProperties.getProperty(SvmProperties.KEY_NEUSTE_ZUOBERST).equals("false");
   }
@@ -53,6 +61,11 @@ public class SchuelerDatenblattModelImpl implements SchuelerDatenblattModel {
   @Override
   public DispensationListModel createDispensationListModel() {
     return modelFactory.createDispensationListModel(schueler);
+  }
+
+  @Override
+  public KursanmeldungListModel createKursanmeldungListModel() {
+    return modelFactory.createKursanmeldungListModel(schueler);
   }
 
   @Override
@@ -372,20 +385,18 @@ public class SchuelerDatenblattModelImpl implements SchuelerDatenblattModel {
   @SuppressWarnings("java:S3776")
   @Override
   public String getSemesterKurseAsString(SvmModel svmModel) {
-    if (!schueler.getKursanmeldungen().isEmpty()) {
-      FindSemesterForCalendarCommand findSemesterForCalendarCommand =
-          new FindSemesterForCalendarCommand(svmModel.getSemestersAll());
-      findSemesterForCalendarCommand.execute();
-      Semester previousSemester = findSemesterForCalendarCommand.getPreviousSemester();
-      Semester currentSemester = findSemesterForCalendarCommand.getCurrentSemester();
-      Semester nextSemester = findSemesterForCalendarCommand.getNextSemester();
+    List<Kursanmeldung> kursanmeldungen =
+        kursanmeldungService.findKursanmeldungenBySchuelerId(schueler.getPersonId());
+    if (!kursanmeldungen.isEmpty()) {
+      PreviousCurrentNextSemester previousCurrentNextSemester =
+          semesterService.determinePreviousCurrentNextSemesterFor(new GregorianCalendar());
       StringBuilder semesterSb = new StringBuilder("<html>");
       String previousSchuljahr = null;
       Semesterbezeichnung previousSemesterbezeichnung = null;
       boolean gleichesSemester = false;
-      for (Kursanmeldung kursanmeldung : schueler.getSortedKursanmeldungen()) {
+      for (Kursanmeldung kursanmeldung : kursanmeldungen) {
         Kurs kurs = kursanmeldung.getKurs();
-        if (!isKursToBeDisplayed(kurs, previousSemester, currentSemester, nextSemester)) {
+        if (!isKursToBeDisplayed(kurs, previousCurrentNextSemester)) {
           continue;
         }
         //noinspection PointlessNullCheck
@@ -423,19 +434,15 @@ public class SchuelerDatenblattModelImpl implements SchuelerDatenblattModel {
 
   @Override
   public String getKurseAsString(SvmModel svmModel) {
-    if (!schueler.getKursanmeldungen().isEmpty()) {
-      FindSemesterForCalendarCommand findSemesterForCalendarCommand =
-          new FindSemesterForCalendarCommand(svmModel.getSemestersAll());
-      findSemesterForCalendarCommand.execute();
-      Semester previousSemester = findSemesterForCalendarCommand.getPreviousSemester();
-      Semester currentSemester = findSemesterForCalendarCommand.getCurrentSemester();
-      Semester nextSemester = findSemesterForCalendarCommand.getNextSemester();
+    if (kursanmeldungService.existKursanmeldungenBySchuelerId(schueler.getPersonId())) {
+      PreviousCurrentNextSemester previousCurrentNextSemester =
+          semesterService.determinePreviousCurrentNextSemesterFor(new GregorianCalendar());
       String previousSchuljahr = null;
       Semesterbezeichnung previousSemesterbezeichnung = null;
       StringBuilder kurseSb = new StringBuilder("<html>");
       for (Kursanmeldung kursanmeldung : schueler.getSortedKursanmeldungen()) {
         Kurs kurs = kursanmeldung.getKurs();
-        if (!isKursToBeDisplayed(kurs, previousSemester, currentSemester, nextSemester)) {
+        if (!isKursToBeDisplayed(kurs, previousCurrentNextSemester)) {
           continue;
         }
         boolean gleichesSemester =
@@ -461,16 +468,24 @@ public class SchuelerDatenblattModelImpl implements SchuelerDatenblattModel {
 
   @SuppressWarnings("BooleanMethodIsAlwaysInverted")
   private boolean isKursToBeDisplayed(
-      Kurs kurs, Semester previousSemester, Semester currentSemester, Semester nextSemester) {
-    return (currentSemester != null
-            && kurs.getSemester().getSemesterId().equals(currentSemester.getSemesterId()))
+      Kurs kurs, PreviousCurrentNextSemester previousCurrentNextSemester) {
+    return (previousCurrentNextSemester.currentSemesterOptional().isPresent()
+            && kurs.getSemester()
+                .getSemesterId()
+                .equals(
+                    previousCurrentNextSemester.currentSemesterOptional().get().getSemesterId()))
         // bereits erfasstes nächstes Semester
-        || (nextSemester != null
-            && kurs.getSemester().getSemesterId().equals(nextSemester.getSemesterId()))
+        || (previousCurrentNextSemester.nextSemesterOptional().isPresent()
+            && kurs.getSemester()
+                .getSemesterId()
+                .equals(previousCurrentNextSemester.nextSemesterOptional().get().getSemesterId()))
         // zwischen zwei Semestern
-        || (currentSemester == null
-            && previousSemester != null
-            && kurs.getSemester().getSemesterId().equals(previousSemester.getSemesterId()));
+        || (previousCurrentNextSemester.currentSemesterOptional().isEmpty()
+            && previousCurrentNextSemester.previousSemesterOptional().isPresent()
+            && kurs.getSemester()
+                .getSemesterId()
+                .equals(
+                    previousCurrentNextSemester.previousSemesterOptional().get().getSemesterId()));
   }
 
   @Override
@@ -602,11 +617,6 @@ public class SchuelerDatenblattModelImpl implements SchuelerDatenblattModel {
       }
     }
     return null;
-  }
-
-  @Override
-  public KursanmeldungenTableData getKurseinteilungenTableData() {
-    return new KursanmeldungenTableData(schueler.getSortedKursanmeldungen());
   }
 
   @Override

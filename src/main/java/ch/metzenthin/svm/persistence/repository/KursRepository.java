@@ -44,7 +44,7 @@ public interface KursRepository extends JpaRepository<Kurs, Integer> {
           + "WHERE k.semester.semesterId = :semesterId "
           + "AND k.wochentag = :wochentag "
           + "AND k.zeitBeginn = :zeitBeginn "
-          + "AND kl.lehrkraft.personId IN (:lehrkraftIds) ")
+          + "AND kl.lehrkraft.personId IN (:lehrkraftIds)")
   int countBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftIdIn(
       @Param("semesterId") int semesterId,
       @Param("wochentag") Wochentag wochentag,
@@ -53,6 +53,19 @@ public interface KursRepository extends JpaRepository<Kurs, Integer> {
 
   @Query("SELECT k.semester FROM Kurs k where k.kursId = :kursId")
   Optional<Semester> findSemesterByKursId(@Param("kursId") int kursId);
+
+  @Query(
+      "SELECT k FROM Kurs k "
+          + "JOIN KursLehrkraft kl ON kl.kurs.kursId = k.kursId "
+          + "WHERE k.semester.semesterId = :semesterId "
+          + "AND k.wochentag = :wochentag "
+          + "AND k.zeitBeginn = :zeitBeginn "
+          + "AND kl.lehrkraft.personId = :lehrkraftId")
+  Optional<Kurs> findBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftId(
+      @Param("semesterId") int semesterId,
+      @Param("wochentag") Wochentag wochentag,
+      @Param("zeitBeginn") Time zeitBeginn,
+      @Param("lehrkraftId") int lehrkraftId);
 
   @Modifying
   @Query("DELETE FROM Kurs k WHERE k.kursId = :kursId")

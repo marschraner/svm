@@ -82,7 +82,7 @@ public class RechnungsempfaengerServiceImpl implements RechnungsempfaengerServic
         calculateMaxAnzahlWochenKursanmeldungenResults.stream()
                 .anyMatch(
                     CalculateMaxAnzahlWochenKursanmeldungenResult
-                        ::kursanmeldungenWithDifferentAnzahlWochen)
+                        ::kursanmeldungenMitUnterschiedlicherAnzahlWochen)
             || (anzahlWochenKursanmeldungenSet.size() > 1);
 
     return new CalculateMaxAnzahlWochenKursanmeldungenResult(

@@ -12,6 +12,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -32,11 +33,26 @@ class KursanmeldungRepositoryTest {
   @Autowired private KursanmeldungRepository kursanmeldungRepository;
 
   @Test
+  void testCountBySchuelerId() {
+    assertEquals(1, kursanmeldungRepository.countBySchuelerId(502));
+    assertEquals(2, kursanmeldungRepository.countBySchuelerId(506));
+    assertEquals(0, kursanmeldungRepository.countBySchuelerId(999));
+  }
+
+  @Test
   void testCountByKursId() {
     assertEquals(1, kursanmeldungRepository.countByKursId(401));
     assertEquals(0, kursanmeldungRepository.countByKursId(402));
     assertEquals(2, kursanmeldungRepository.countByKursId(403));
     assertEquals(0, kursanmeldungRepository.countByKursId(999));
+  }
+
+  @Test
+  void testCountBySchuelerIdAndSemesterIdAndAbmeldedatumNotNull() {
+    assertEquals(
+        1, kursanmeldungRepository.countBySchuelerIdAndSemesterIdAndAbmeldedatumNotNull(502, 101));
+    assertEquals(
+        0, kursanmeldungRepository.countBySchuelerIdAndSemesterIdAndAbmeldedatumNotNull(506, 102));
   }
 
   @Test
@@ -150,6 +166,22 @@ class KursanmeldungRepositoryTest {
   }
 
   @Test
+  void testCountKursanmeldungenBySchueleridAndKursId() {
+    int kursanmeldungenFound;
+    kursanmeldungenFound =
+        kursanmeldungRepository.countKursanmeldungenBySchuelerIdAndKursId(502, 401);
+    assertEquals(1, kursanmeldungenFound);
+
+    kursanmeldungenFound =
+        kursanmeldungRepository.countKursanmeldungenBySchuelerIdAndKursId(502, 403);
+    assertEquals(0, kursanmeldungenFound);
+
+    kursanmeldungenFound =
+        kursanmeldungRepository.countKursanmeldungenBySchuelerIdAndKursId(504, 401);
+    assertEquals(0, kursanmeldungenFound);
+  }
+
+  @Test
   void testCountKursanmeldungenBySemesterIdAndAbmeldedatumIsNullGroupBySchuelerId() {
     List<IdAndCount> idAndCountList;
     idAndCountList =
@@ -181,6 +213,32 @@ class KursanmeldungRepositoryTest {
 
     kursanmeldungenByKursId = kursanmeldungRepository.findByKursId(999);
     assertEquals(0, kursanmeldungenByKursId.size());
+  }
+
+  @Test
+  void testFindBySchuelerId() {
+    List<Kursanmeldung> kursanmeldungenByKursId;
+    kursanmeldungenByKursId = kursanmeldungRepository.findBySchuelerId(502);
+    assertEquals(1, kursanmeldungenByKursId.size());
+
+    kursanmeldungenByKursId = kursanmeldungRepository.findBySchuelerId(506);
+    assertEquals(2, kursanmeldungenByKursId.size());
+
+    kursanmeldungenByKursId = kursanmeldungRepository.findBySchuelerId(999);
+    assertEquals(0, kursanmeldungenByKursId.size());
+  }
+
+  @Test
+  void testFindBySchueleridAndKursId() {
+    Optional<Kursanmeldung> kursanmeldungOptional;
+    kursanmeldungOptional = kursanmeldungRepository.findBySchuelerIdAndKursId(502, 401);
+    assertTrue(kursanmeldungOptional.isPresent());
+
+    kursanmeldungOptional = kursanmeldungRepository.findBySchuelerIdAndKursId(502, 403);
+    assertFalse(kursanmeldungOptional.isPresent());
+
+    kursanmeldungOptional = kursanmeldungRepository.findBySchuelerIdAndKursId(504, 401);
+    assertFalse(kursanmeldungOptional.isPresent());
   }
 
   @Test
@@ -225,6 +283,16 @@ class KursanmeldungRepositoryTest {
     kursanmeldungRepository.deleteByKursId(401);
     kursanmeldungen = kursanmeldungRepository.findByKursId(401);
     assertTrue(kursanmeldungen.isEmpty());
+  }
+
+  @Test
+  void testDeleteBySchuelerIdAndKursId() {
+    Optional<Kursanmeldung> kursanmeldungOptional =
+        kursanmeldungRepository.findBySchuelerIdAndKursId(502, 401);
+    assertFalse(kursanmeldungOptional.isEmpty());
+    kursanmeldungRepository.deleteBySchuelerIdAndKursId(502, 401);
+    kursanmeldungOptional = kursanmeldungRepository.findBySchuelerIdAndKursId(502, 401);
+    assertTrue(kursanmeldungOptional.isEmpty());
   }
 
   private static Calendar createCalendar(String dateAsString) {

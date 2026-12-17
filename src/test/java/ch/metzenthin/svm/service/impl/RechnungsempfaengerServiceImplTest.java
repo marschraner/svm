@@ -51,7 +51,8 @@ class RechnungsempfaengerServiceImplTest {
             semesterrechnung.getRechnungsempfaenger(), semester);
     assertEquals(21, calculateMaxAnzahlWochenKursanmeldungenResult.maxAnzahlWochen());
     assertFalse(
-        calculateMaxAnzahlWochenKursanmeldungenResult.kursanmeldungenWithDifferentAnzahlWochen());
+        calculateMaxAnzahlWochenKursanmeldungenResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
 
     // Schüler abgemeldet
     semesterrechnung = findSemesterrechnung(semesterrechnungenAll, 503);
@@ -60,7 +61,8 @@ class RechnungsempfaengerServiceImplTest {
             semesterrechnung.getRechnungsempfaenger(), semester);
     assertEquals(21, calculateMaxAnzahlWochenKursanmeldungenResult.maxAnzahlWochen());
     assertFalse(
-        calculateMaxAnzahlWochenKursanmeldungenResult.kursanmeldungenWithDifferentAnzahlWochen());
+        calculateMaxAnzahlWochenKursanmeldungenResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
 
     // zwei Schüler Kursanmeldung abgemeldet innerhalb Semester
     semesterrechnung = findSemesterrechnung(semesterrechnungenAll, 505);
@@ -69,7 +71,8 @@ class RechnungsempfaengerServiceImplTest {
             semesterrechnung.getRechnungsempfaenger(), semester);
     assertEquals(20, calculateMaxAnzahlWochenKursanmeldungenResult.maxAnzahlWochen());
     assertTrue(
-        calculateMaxAnzahlWochenKursanmeldungenResult.kursanmeldungenWithDifferentAnzahlWochen());
+        calculateMaxAnzahlWochenKursanmeldungenResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
   }
 
   @Test

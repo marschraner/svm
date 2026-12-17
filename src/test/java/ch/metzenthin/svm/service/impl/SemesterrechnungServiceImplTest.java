@@ -7,6 +7,7 @@ import ch.metzenthin.svm.persistence.entities.Semesterrechnung;
 import ch.metzenthin.svm.persistence.repository.SemesterRepository;
 import ch.metzenthin.svm.persistence.repository.SemesterrechnungRepository;
 import ch.metzenthin.svm.service.ServiceTestConfiguration;
+import ch.metzenthin.svm.service.result.CalculateAndUpdateAnzahlWochenAndWochenbetragResult;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -102,43 +103,64 @@ class SemesterrechnungServiceImplTest {
     Semester semester101 = findSemester(101);
     Semester semester102 = findSemester(102);
     Semester semester103 = findSemester(103);
-    int semesterrechnungUpdated;
+    CalculateAndUpdateAnzahlWochenAndWochenbetragResult
+        calculateAndUpdateAnzahlWochenAndWochenbetragResult;
     List<Semesterrechnung> semesterrechnungenAll = semesterrechnungRepository.findAll();
 
     Semesterrechnung semesterrechnung503 =
         findSemesterrechnung(semesterrechnungenAll, 503, semester102.getSemesterId());
     // Rechnungsempfänger 503 hat keine Semesterrechnung im Semester 101
-    semesterrechnungUpdated =
+    calculateAndUpdateAnzahlWochenAndWochenbetragResult =
         semesterrechnungService.calculateAndUpdateAnzahlWochenAndWochenbetrag(
             semester101, Optional.empty(), semesterrechnung503.getRechnungsempfaenger());
-    assertEquals(0, semesterrechnungUpdated);
+    assertEquals(
+        0, calculateAndUpdateAnzahlWochenAndWochenbetragResult.numberOfSemesterrechnungenUpdated());
+    assertFalse(
+        calculateAndUpdateAnzahlWochenAndWochenbetragResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
 
     Semesterrechnung semesterrechnung;
     semesterrechnung =
         findSemesterrechnung(semesterrechnungenAll, 501, semester101.getSemesterId());
-    semesterrechnungUpdated =
+    calculateAndUpdateAnzahlWochenAndWochenbetragResult =
         semesterrechnungService.calculateAndUpdateAnzahlWochenAndWochenbetrag(
             semester101, Optional.of(semester102), semesterrechnung.getRechnungsempfaenger());
-    assertEquals(1, semesterrechnungUpdated);
+    assertEquals(
+        1, calculateAndUpdateAnzahlWochenAndWochenbetragResult.numberOfSemesterrechnungenUpdated());
+    assertFalse(
+        calculateAndUpdateAnzahlWochenAndWochenbetragResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
 
     // Nochmals die gleiche Berechnung: kein Update
-    semesterrechnungUpdated =
+    calculateAndUpdateAnzahlWochenAndWochenbetragResult =
         semesterrechnungService.calculateAndUpdateAnzahlWochenAndWochenbetrag(
             semester101, Optional.of(semester102), semesterrechnung.getRechnungsempfaenger());
-    assertEquals(0, semesterrechnungUpdated);
+    assertEquals(
+        0, calculateAndUpdateAnzahlWochenAndWochenbetragResult.numberOfSemesterrechnungenUpdated());
+    assertFalse(
+        calculateAndUpdateAnzahlWochenAndWochenbetragResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
 
     semesterrechnung =
         findSemesterrechnung(semesterrechnungenAll, 505, semester103.getSemesterId());
-    semesterrechnungUpdated =
+    calculateAndUpdateAnzahlWochenAndWochenbetragResult =
         semesterrechnungService.calculateAndUpdateAnzahlWochenAndWochenbetrag(
             semester102, Optional.of(semester103), semesterrechnung.getRechnungsempfaenger());
-    assertEquals(1, semesterrechnungUpdated);
+    assertEquals(
+        1, calculateAndUpdateAnzahlWochenAndWochenbetragResult.numberOfSemesterrechnungenUpdated());
+    assertFalse(
+        calculateAndUpdateAnzahlWochenAndWochenbetragResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
 
     // Nochmals die gleiche Berechnung: kein Update
-    semesterrechnungUpdated =
+    calculateAndUpdateAnzahlWochenAndWochenbetragResult =
         semesterrechnungService.calculateAndUpdateAnzahlWochenAndWochenbetrag(
             semester102, Optional.of(semester103), semesterrechnung.getRechnungsempfaenger());
-    assertEquals(0, semesterrechnungUpdated);
+    assertEquals(
+        0, calculateAndUpdateAnzahlWochenAndWochenbetragResult.numberOfSemesterrechnungenUpdated());
+    assertFalse(
+        calculateAndUpdateAnzahlWochenAndWochenbetragResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
   }
 
   @Test

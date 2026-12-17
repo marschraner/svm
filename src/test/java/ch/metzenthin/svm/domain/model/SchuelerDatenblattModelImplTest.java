@@ -59,7 +59,8 @@ class SchuelerDatenblattModelImplTest {
             true);
     schueler.setMutter(mutter);
     schueler.setRechnungsempfaenger(mutter);
-    schuelerDatenblattModel = new SchuelerDatenblattModelImpl(schueler, null, null, null);
+    schuelerDatenblattModel =
+        new SchuelerDatenblattModelImpl(schueler, null, null, null, null, null);
   }
 
   @Test

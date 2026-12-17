@@ -15,6 +15,7 @@ import ch.metzenthin.svm.persistence.entities.Semester;
 import ch.metzenthin.svm.persistence.entities.Semesterrechnung;
 import ch.metzenthin.svm.persistence.repository.SemesterrechnungRepository;
 import ch.metzenthin.svm.service.RechnungsempfaengerService;
+import ch.metzenthin.svm.service.impl.SemesterrechnungServiceImpl.CalculateAndUpdateSemesterrechnungCurrentSemesterResult;
 import ch.metzenthin.svm.service.result.CalculateMaxAnzahlWochenKursanmeldungenResult;
 import ch.metzenthin.svm.service.result.CalculateWochenbetragKurseResult;
 import java.math.BigDecimal;
@@ -176,15 +177,19 @@ class SemesterrechnungServiceImplMockTest {
     BigDecimal wochenbetragVorrechnungBefore = semesterrechnung.getWochenbetragVorrechnung();
     when(rechnungsempfaengerService.calculateMaxAnzahlWochen(
             semesterrechnung.getRechnungsempfaenger(), semester))
-        .thenReturn(new CalculateMaxAnzahlWochenKursanmeldungenResult(5, false));
+        .thenReturn(new CalculateMaxAnzahlWochenKursanmeldungenResult(5, true));
     when(rechnungsempfaengerService.calculateWochenbetrag(
             semesterrechnung, semester, Rechnungstyp.NACHRECHNUNG, lektionsgebuehrenMap))
         .thenReturn(new CalculateWochenbetragKurseResult(wochenbetragCalculated, true));
-    boolean isSemesterrechnungUpdated;
-    isSemesterrechnungUpdated =
+    CalculateAndUpdateSemesterrechnungCurrentSemesterResult
+        calculateAndUpdateAnzahlWochenAndWochenbetragResult;
+    calculateAndUpdateAnzahlWochenAndWochenbetragResult =
         semesterrechnungService.calculateAndUpdateSemesterrechnungCurrentSemester(
             semester, semesterrechnung, lektionsgebuehrenMap);
-    assertTrue(isSemesterrechnungUpdated);
+    assertTrue(calculateAndUpdateAnzahlWochenAndWochenbetragResult.semesterrechnungUpdated());
+    assertTrue(
+        calculateAndUpdateAnzahlWochenAndWochenbetragResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
     BigDecimal wochenbetragVorrechnungAfter;
     wochenbetragVorrechnungAfter = semesterrechnung.getWochenbetragVorrechnung();
     assertEquals(0, wochenbetragVorrechnungBefore.compareTo(wochenbetragVorrechnungAfter));
@@ -192,10 +197,13 @@ class SemesterrechnungServiceImplMockTest {
     wochenbetragNachrechnungAfter = semesterrechnung.getWochenbetragNachrechnung();
     assertEquals(0, wochenbetragCalculated.compareTo(wochenbetragNachrechnungAfter));
     // Gleicher Aufruf nochmals: kein Update
-    isSemesterrechnungUpdated =
+    calculateAndUpdateAnzahlWochenAndWochenbetragResult =
         semesterrechnungService.calculateAndUpdateSemesterrechnungCurrentSemester(
             semester, semesterrechnung, lektionsgebuehrenMap);
-    assertFalse(isSemesterrechnungUpdated);
+    assertFalse(calculateAndUpdateAnzahlWochenAndWochenbetragResult.semesterrechnungUpdated());
+    assertFalse(
+        calculateAndUpdateAnzahlWochenAndWochenbetragResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
     wochenbetragVorrechnungAfter = semesterrechnung.getWochenbetragVorrechnung();
     assertEquals(0, wochenbetragVorrechnungBefore.compareTo(wochenbetragVorrechnungAfter));
     wochenbetragNachrechnungAfter = semesterrechnung.getWochenbetragNachrechnung();
@@ -203,10 +211,13 @@ class SemesterrechnungServiceImplMockTest {
     // Wochenbetrag ändern, damit ein Update gemacht wird (Anzahl Wochen unverändert, Wochenbetrag
     // geändert)
     semesterrechnung.setWochenbetragNachrechnung(new BigDecimal(99));
-    isSemesterrechnungUpdated =
+    calculateAndUpdateAnzahlWochenAndWochenbetragResult =
         semesterrechnungService.calculateAndUpdateSemesterrechnungCurrentSemester(
             semester, semesterrechnung, lektionsgebuehrenMap);
-    assertTrue(isSemesterrechnungUpdated);
+    assertTrue(calculateAndUpdateAnzahlWochenAndWochenbetragResult.semesterrechnungUpdated());
+    assertTrue(
+        calculateAndUpdateAnzahlWochenAndWochenbetragResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
     wochenbetragVorrechnungAfter = semesterrechnung.getWochenbetragVorrechnung();
     assertEquals(0, wochenbetragVorrechnungBefore.compareTo(wochenbetragVorrechnungAfter));
     wochenbetragNachrechnungAfter = semesterrechnung.getWochenbetragNachrechnung();
@@ -221,10 +232,13 @@ class SemesterrechnungServiceImplMockTest {
     when(rechnungsempfaengerService.calculateMaxAnzahlWochen(
             semesterrechnung.getRechnungsempfaenger(), semester))
         .thenReturn(new CalculateMaxAnzahlWochenKursanmeldungenResult(50, false));
-    isSemesterrechnungUpdated =
+    calculateAndUpdateAnzahlWochenAndWochenbetragResult =
         semesterrechnungService.calculateAndUpdateSemesterrechnungCurrentSemester(
             semester, semesterrechnung, lektionsgebuehrenMap);
-    assertFalse(isSemesterrechnungUpdated);
+    assertFalse(calculateAndUpdateAnzahlWochenAndWochenbetragResult.semesterrechnungUpdated());
+    assertFalse(
+        calculateAndUpdateAnzahlWochenAndWochenbetragResult
+            .kursanmeldungenMitUnterschiedlicherAnzahlWochen());
   }
 
   @Test

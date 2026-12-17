@@ -44,7 +44,7 @@ class SemesterServiceImplTest {
   @PersistenceContext private EntityManager entityManager;
 
   @Test
-  void testCheckIfUpdateAffectsSemesterrechnungen() throws ParseException {
+  void testCheckWhetherUpdateAffectsSemesterrechnungen() throws ParseException {
     Optional<Semester> semesterOptional = semesterRepository.findById(101);
     assertTrue(semesterOptional.isPresent());
     Semester semester = semesterOptional.get();
@@ -54,7 +54,7 @@ class SemesterServiceImplTest {
 
     // Keine Änderung
     assertFalse(
-        semesterService.checkIfUpdateAffectsSemesterrechnungen(
+        semesterService.checkWhetherUpdateAffectsSemesterrechnungen(
             semester.getSemesterId(),
             semester.getSemesterbeginn(),
             semester.getSemesterende(),
@@ -66,7 +66,7 @@ class SemesterServiceImplTest {
     // Semesterende eine Woche früher. Anzahl Wochen neu: 26
     Calendar semesterende = Converter.toCalendar("08.02.2026");
     assertTrue(
-        semesterService.checkIfUpdateAffectsSemesterrechnungen(
+        semesterService.checkWhetherUpdateAffectsSemesterrechnungen(
             semester.getSemesterId(),
             semester.getSemesterbeginn(),
             semesterende,

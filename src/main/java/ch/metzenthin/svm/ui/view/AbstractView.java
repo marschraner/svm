@@ -30,13 +30,25 @@ public abstract class AbstractView<T extends Component> {
     JOptionPane.showMessageDialog(component, html, title, JOptionPane.INFORMATION_MESSAGE);
   }
 
+  public void showWarningMessageDialog(String message, String title) {
+    JOptionPane.showMessageDialog(component, message, title, JOptionPane.WARNING_MESSAGE);
+  }
+
   public void showErrorMessageDialog(String message, String title) {
     JOptionPane.showMessageDialog(component, message, title, JOptionPane.ERROR_MESSAGE);
   }
 
   public int showYesNoDialog(String message, String title) {
+    return showYesNoDialog(message, title, JOptionPane.QUESTION_MESSAGE);
+  }
+
+  public int showWarningYesNoDialog(String message, String title) {
+    return showYesNoDialog(message, title, JOptionPane.WARNING_MESSAGE);
+  }
+
+  private int showYesNoDialog(String message, String title, int messageType) {
     Object[] options = {"Ja", "Nein"};
-    return showOptionDialog(component, message, title, options, JOptionPane.QUESTION_MESSAGE);
+    return showOptionDialog(component, message, title, options, messageType);
   }
 
   public int showIgnorierenAbbrechenDialog(String message, String title) {

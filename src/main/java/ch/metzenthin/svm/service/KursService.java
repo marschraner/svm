@@ -1,6 +1,7 @@
 package ch.metzenthin.svm.service;
 
 import ch.metzenthin.svm.common.datatypes.Listentyp;
+import ch.metzenthin.svm.common.datatypes.Wochentag;
 import ch.metzenthin.svm.domain.model.KursAndLehrkraefteAndNumberOfKursanmeldungen;
 import ch.metzenthin.svm.domain.model.MonatsstatistikKurse;
 import ch.metzenthin.svm.persistence.entities.Kurs;
@@ -12,6 +13,7 @@ import ch.metzenthin.svm.service.result.ImportKurseResult;
 import ch.metzenthin.svm.service.result.SaveKursResult;
 import ch.metzenthin.svm.service.result.SaveResultAndIdOfSavedEntity;
 import java.io.File;
+import java.sql.Time;
 import java.util.Calendar;
 import java.util.Iterator;
 import java.util.List;
@@ -34,6 +36,9 @@ public interface KursService {
 
   Optional<KursAndLehrkraefteAndNumberOfKursanmeldungen>
       findKursAndLehrkraefteAndNumberOfKursanmeldungenById(int kursId);
+
+  Optional<Kurs> findKursBySemesterAndWochentagAndZeitBeginnAndLehrkraft(
+      Semester semester, Wochentag wochentag, Time zeitBeginn, Mitarbeiter lehrkraft);
 
   List<KursAndLehrkraefteAndNumberOfKursanmeldungen>
       findAllKurseAndLehrkraefteAndNumberOfKursanmeldungenForSemester(int semesterId);

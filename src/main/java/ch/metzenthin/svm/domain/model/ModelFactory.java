@@ -3,6 +3,7 @@ package ch.metzenthin.svm.domain.model;
 import ch.metzenthin.svm.persistence.entities.Dispensation;
 import ch.metzenthin.svm.persistence.entities.ElternmithilfeCode;
 import ch.metzenthin.svm.persistence.entities.Kurs;
+import ch.metzenthin.svm.persistence.entities.Kursanmeldung;
 import ch.metzenthin.svm.persistence.entities.Kursort;
 import ch.metzenthin.svm.persistence.entities.Kurstyp;
 import ch.metzenthin.svm.persistence.entities.Lektionsgebuehren;
@@ -99,7 +100,12 @@ public interface ModelFactory {
 
   KursanmeldungenModel createKursanmeldungenModel();
 
+  KursanmeldungListModel createKursanmeldungListModel(Schueler schueler);
+
   KursanmeldungErfassenModel createKursanmeldungErfassenModel();
+
+  CreateOrUpdateKursanmeldungModel createCreateOrUpdateKursanmeldungModel(
+      Schueler schueler, Optional<Kursanmeldung> kursanmeldungOptional);
 
   ListenExportModelOld createListenExportModel();
 

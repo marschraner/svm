@@ -6,6 +6,7 @@ import static ch.metzenthin.svm.common.utils.SvmStringUtils.splitStringIntoMulti
 
 import ch.metzenthin.svm.common.datatypes.Listentyp;
 import ch.metzenthin.svm.common.datatypes.Semesterbezeichnung;
+import ch.metzenthin.svm.common.datatypes.Wochentag;
 import ch.metzenthin.svm.config.SvmProperties2;
 import ch.metzenthin.svm.domain.model.IdAndCount;
 import ch.metzenthin.svm.domain.model.KursAndLehrkraefteAndNumberOfKursanmeldungen;
@@ -42,6 +43,7 @@ import ch.metzenthin.svm.service.result.ImportKurseResult;
 import ch.metzenthin.svm.service.result.SaveKursResult;
 import ch.metzenthin.svm.service.result.SaveResultAndIdOfSavedEntity;
 import java.io.File;
+import java.sql.Time;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
@@ -144,6 +146,14 @@ public class KursServiceImpl implements KursService {
   @Transactional(readOnly = true)
   public int countKursanmeldungenByKursId(int kursId) {
     return kursanmeldungRepository.countByKursId(kursId);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Optional<Kurs> findKursBySemesterAndWochentagAndZeitBeginnAndLehrkraft(
+      Semester semester, Wochentag wochentag, Time zeitBeginn, Mitarbeiter lehrkraft) {
+    return kursRepository.findBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftId(
+        semester.getSemesterId(), wochentag, zeitBeginn, lehrkraft.getPersonId());
   }
 
   @Override
@@ -611,9 +621,8 @@ public class KursServiceImpl implements KursService {
     Calendar beginOfMonth = determineStatistikMonatBeginn(monatJahr);
     Calendar endOfMonth = determineStatistikMonatEnde(monatJahr);
 
-    List<Semester> allSemesters = semesterService.findAllSemesters();
     PreviousCurrentNextSemester previousCurrentNextSemester =
-        semesterService.determinePreviousCurrentNextSemesterFor(endOfMonth, allSemesters);
+        semesterService.determinePreviousCurrentNextSemesterFor(endOfMonth);
     Optional<Semester> relevantesSemesterOptional =
         getRelevantesSemester(previousCurrentNextSemester);
 

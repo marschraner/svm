@@ -15,7 +15,9 @@ import java.util.Optional;
  */
 public interface SemesterService {
 
-  boolean checkIfUpdateAffectsSemesterrechnungen(
+  boolean checkWhetherSemesterIsInPast(Semester semester);
+
+  boolean checkWhetherUpdateAffectsSemesterrechnungen(
       Integer semesterId,
       Calendar semesterbeginn,
       Calendar semesterende,
@@ -33,6 +35,8 @@ public interface SemesterService {
   Optional<Semester> findPreviousSemester(Semester semester);
 
   Semester determineNaechstesNochNichtErfasstesSemester();
+
+  PreviousCurrentNextSemester determinePreviousCurrentNextSemesterFor(Calendar calendar);
 
   PreviousCurrentNextSemester determinePreviousCurrentNextSemesterFor(
       Calendar calendar, List<Semester> semesterList);
