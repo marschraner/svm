@@ -31,7 +31,7 @@ public abstract class AbstractController
    *
    * <p>Diese Klasse verwendet diese Variable, damit nicht alle Controller, die von dieser Klasse
    * erben, auf einmal angepasst werden müssen.<br>
-   * TODO Nachdem alle Subklassen umgestellt sind, soll die Variable mit dem parametrisierten Typ
+   * Nachdem alle Subklassen umgestellt sind, soll die Variable mit dem parametrisierten Typ
    * verwendet werden.
    */
   private Model untypedModel;
@@ -142,9 +142,9 @@ public abstract class AbstractController
    * Dann wir der PropertyChangeEvent von der Subklasse verarbeitet, das heisst, der Model-Wert wird
    * für das entsprechende Feld gemäss Event in die View übertragen.
    *
-   * <p>TODO Verbesserungsvorschlag: Den Methodeninhalt in der Template-Methode als Erstes
-   * durchführen, und im else-Fall den Inhalt der Template-Methode durchführen. So müssten die
-   * direkten Subklassen super.doPropertyChange(evt) nicht aufrufen.
+   * <p>Verbesserungsvorschlag: Den Methodeninhalt in der Template-Methode als Erstes durchführen,
+   * und im else-Fall den Inhalt der Template-Methode durchführen. So müssten die direkten
+   * Subklassen super.doPropertyChange(evt) nicht aufrufen.
    *
    * @param evt Event
    */
@@ -284,8 +284,8 @@ public abstract class AbstractController
   }
 
   /**
-   * TODO Nachdem alle Controller umgestellt sind, kann setModelValidationMode(boolean) entfernt
-   * werden. Das Flag wird neu im Konstruktor übergeben.
+   * Nachdem alle Controller umgestellt sind, kann setModelValidationMode(boolean) entfernt werden.
+   * Das Flag wird neu im Konstruktor übergeben.
    */
   public void setModelValidationMode(boolean modelValidationMode) {
     this.modelValidationMode = modelValidationMode;
@@ -293,8 +293,8 @@ public abstract class AbstractController
   }
 
   /**
-   * TODO Nachdem alle Controller umgestellt sind, kann setUntypedModel(Model) entfernt werden. Das
-   * Model wird dann im Konstruktor mit dem parametrisierten Typ übergeben.
+   * Nachdem alle Controller umgestellt sind, kann setUntypedModel(Model) entfernt werden. Das Model
+   * wird dann im Konstruktor mit dem parametrisierten Typ übergeben.
    */
   protected void setUntypedModel(Model untypedModel) {
     this.untypedModel = untypedModel;
