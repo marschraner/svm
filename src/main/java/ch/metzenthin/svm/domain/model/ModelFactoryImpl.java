@@ -333,7 +333,6 @@ public class ModelFactoryImpl implements ModelFactory {
         kursanmeldungOptional,
         kursanmeldungService,
         anmeldungService,
-        kursService,
         semesterService,
         mitarbeiterService,
         kursLehrkraftService);

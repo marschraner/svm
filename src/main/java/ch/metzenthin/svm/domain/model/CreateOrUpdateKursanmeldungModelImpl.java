@@ -25,7 +25,6 @@ import ch.metzenthin.svm.persistence.entities.Schueler;
 import ch.metzenthin.svm.persistence.entities.Semester;
 import ch.metzenthin.svm.service.AnmeldungService;
 import ch.metzenthin.svm.service.KursLehrkraftService;
-import ch.metzenthin.svm.service.KursService;
 import ch.metzenthin.svm.service.KursanmeldungService;
 import ch.metzenthin.svm.service.MitarbeiterService;
 import ch.metzenthin.svm.service.SemesterService;
@@ -54,7 +53,6 @@ public class CreateOrUpdateKursanmeldungModelImpl implements CreateOrUpdateKursa
   private SaveSuccessfulAndEntityIdOptional saveSuccessfulAndKursIdOptional;
   private final KursanmeldungService kursanmeldungService;
   private final AnmeldungService anmeldungService;
-  private final KursService kursService;
   private final SemesterService semesterService;
   private final MitarbeiterService mitarbeiterService;
   private final KursLehrkraftService kursLehrkraftService;
@@ -65,7 +63,6 @@ public class CreateOrUpdateKursanmeldungModelImpl implements CreateOrUpdateKursa
       Optional<Kursanmeldung> kursanmeldungToBeModifiedOptional,
       KursanmeldungService kursanmeldungService,
       AnmeldungService anmeldungService,
-      KursService kursService,
       SemesterService semesterService,
       MitarbeiterService mitarbeiterService,
       KursLehrkraftService kursLehrkraftService) {
@@ -74,7 +71,6 @@ public class CreateOrUpdateKursanmeldungModelImpl implements CreateOrUpdateKursa
     this.kursanmeldung = kursanmeldungToBeModifiedOptional.orElseGet(Kursanmeldung::new);
     this.kursanmeldungService = kursanmeldungService;
     this.anmeldungService = anmeldungService;
-    this.kursService = kursService;
     this.semesterService = semesterService;
     this.mitarbeiterService = mitarbeiterService;
     this.kursLehrkraftService = kursLehrkraftService;
@@ -200,11 +196,25 @@ public class CreateOrUpdateKursanmeldungModelImpl implements CreateOrUpdateKursa
 
   @Override
   public ValidationResult validateAnmeldedatum(Calendar anmeldedatum) {
-    return validateNotNullAndWithinPeriod(
-        anmeldedatum,
-        new GregorianCalendar(Schuljahre.SCHULJAHR_VALID_MIN, Calendar.JANUARY, 1),
-        new GregorianCalendar(Schuljahre.SCHULJAHR_VALID_MAX + 1, Calendar.DECEMBER, 31),
-        Field.ANMELDEDATUM);
+    ValidationResult validationResult =
+        validateNotNullAndWithinPeriod(
+            anmeldedatum,
+            new GregorianCalendar(Schuljahre.SCHULJAHR_VALID_MIN, Calendar.JANUARY, 1),
+            new GregorianCalendar(Schuljahre.SCHULJAHR_VALID_MAX + 1, Calendar.DECEMBER, 31),
+            Field.ANMELDEDATUM);
+    if (!validationResult.isValid()) {
+      return validationResult;
+    }
+    return validateSchuelerIsAngemeldet(anmeldedatum);
+  }
+
+  private ValidationResult validateSchuelerIsAngemeldet(Calendar anmeldedatum) {
+    if (!anmeldungService.isSchuelerAngemeldetOn(schueler.getPersonId(), anmeldedatum)) {
+      return new ValidationResult(
+          "Der Schüler muss für das Semester beim Kindertheater angemeldet sein.",
+          Set.of(Field.ANMELDEDATUM));
+    }
+    return new ValidationResult();
   }
 
   @Override
@@ -222,33 +232,6 @@ public class CreateOrUpdateKursanmeldungModelImpl implements CreateOrUpdateKursa
   }
 
   // Übergreifende Validierungen
-  private ValidationResult validateKursNotNull(Kurs kurs) {
-    if (kurs == null) {
-      return new ValidationResult(
-          "Kurs existiert nicht.",
-          Set.of(Field.SEMESTER, Field.TAG, Field.ZEIT_BEGINN, Field.LEITUNG));
-    }
-    return new ValidationResult();
-  }
-
-  private ValidationResult validateKursNotBereitsErfasst(int kursId) {
-    if (isNeu() && kursanmeldungService.existsKursanmeldung(schueler.getPersonId(), kursId)) {
-      return new ValidationResult(
-          "Kurs bereits erfasst.",
-          Set.of(Field.SEMESTER, Field.TAG, Field.ZEIT_BEGINN, Field.LEITUNG));
-    }
-    return new ValidationResult();
-  }
-
-  private ValidationResult validateSchuelerIsAngemeldet(Calendar anmeldedatum) {
-    if (!anmeldungService.isSchuelerAngemeldetOn(schueler.getPersonId(), anmeldedatum)) {
-      return new ValidationResult(
-          "Der Schüler muss für das Semester beim Kindertheater angemeldet sein.",
-          Set.of(Field.ANMELDEDATUM));
-    }
-    return new ValidationResult();
-  }
-
   private static ValidationResult validateAnmeldedatumAbmeldedatumPeriod(
       Calendar anmeldedatum, Calendar abmeldedatum) {
     return validatePeriodWithOptionalEnde(
@@ -318,20 +301,9 @@ public class CreateOrUpdateKursanmeldungModelImpl implements CreateOrUpdateKursa
     ConvertedKursanmeldungFields convertedKursanmeldungFields =
         convertedKursanmeldungFieldsAndConversionResults.convertedFields();
 
-    Kurs kurs =
-        kursService
-            .findKursBySemesterAndWochentagAndZeitBeginnAndLehrkraft(
-                semester, wochentag, convertedZeitBeginn.convertedValue(), lehrkraft)
-            .orElse(null);
-
     List<ValidationResult> validationResults =
         validateAll(
-            convertedKursanmeldungFields,
-            semester,
-            wochentag,
-            convertedZeitBeginn,
-            lehrkraft,
-            kurs);
+            convertedKursanmeldungFields, semester, wochentag, convertedZeitBeginn, lehrkraft);
     if (!ValidationResult.allValidationResultsValid(validationResults)) {
       return new ValidationResultsAndSubmitResult(validationResults);
     }
@@ -343,9 +315,10 @@ public class CreateOrUpdateKursanmeldungModelImpl implements CreateOrUpdateKursa
           List.of(), SaveKursanmeldungResult.SPEICHERN_ABBRECHEN_NACH_WARNUNG);
     }
 
-    updateModel(convertedKursanmeldungFields, kurs, lehrkraft);
+    updateModel(convertedKursanmeldungFields, lehrkraft);
 
-    SaveKursanmeldungResult saveKursanmeldungResult = saveKursanmeldung();
+    SaveKursanmeldungResult saveKursanmeldungResult =
+        saveKursanmeldung(semester, wochentag, convertedZeitBeginn.convertedValue());
     return new ValidationResultsAndSubmitResult(validationResults, saveKursanmeldungResult);
   }
 
@@ -359,8 +332,7 @@ public class CreateOrUpdateKursanmeldungModelImpl implements CreateOrUpdateKursa
       Semester semester,
       Wochentag wochentag,
       ConversionResult<Time> convertedZeitBeginn,
-      Mitarbeiter lehrkraft,
-      Kurs kurs) {
+      Mitarbeiter lehrkraft) {
     List<ValidationResult> validationResults = new ArrayList<>();
 
     // Einzelne Felder validieren
@@ -379,15 +351,6 @@ public class CreateOrUpdateKursanmeldungModelImpl implements CreateOrUpdateKursa
     }
 
     // Alle Felder sind validiert, jetzt die übergreifenden Validierungen durchführen
-    ValidationResult validationResultKursNotNull = validateKursNotNull(kurs);
-    validationResults.add(validationResultKursNotNull);
-    if (!validationResultKursNotNull.isValid()) {
-      // Weitere Validierungen machen keinen Sinn, wenn Kurs nicht existiert!
-      return validationResults;
-    }
-    validationResults.add(validateKursNotBereitsErfasst(kurs.getKursId()));
-    validationResults.add(
-        validateSchuelerIsAngemeldet(convertedKursanmeldungFields.anmeldedatum()));
     validationResults.add(
         validateAnmeldedatumAbmeldedatumPeriod(
             convertedKursanmeldungFields.anmeldedatum(),
@@ -412,18 +375,30 @@ public class CreateOrUpdateKursanmeldungModelImpl implements CreateOrUpdateKursa
   }
 
   void updateModel(
-      ConvertedKursanmeldungFields convertedKursanmeldungFields, Kurs kurs, Mitarbeiter lehrkraft) {
+      ConvertedKursanmeldungFields convertedKursanmeldungFields, Mitarbeiter lehrkraft) {
     convertedKursanmeldungFields.mergeIntoEntity(kursanmeldung);
-    kursanmeldung.setSchueler(schueler);
-    kursanmeldung.setKurs(kurs);
     this.lehrkraft = lehrkraft;
   }
 
-  private SaveKursanmeldungResult saveKursanmeldung() {
+  private SaveKursanmeldungResult saveKursanmeldung(
+      Semester semester, Wochentag wochentag, Time zeitBeginn) {
     SaveKursanmeldungResult saveKursanmeldungResult;
     try {
-      SaveResultAndIdOfSavedEntity<SaveKursanmeldungResult> saveResultAndIdOfSavedEntity =
-          kursanmeldungService.saveKursanmeldung(kursanmeldung);
+      SaveResultAndIdOfSavedEntity<SaveKursanmeldungResult> saveResultAndIdOfSavedEntity;
+      if (isNeu()) {
+        saveResultAndIdOfSavedEntity =
+            kursanmeldungService.createAndSaveKursanmeldung(
+                semester,
+                schueler,
+                wochentag,
+                zeitBeginn,
+                lehrkraft,
+                kursanmeldung.getAnmeldedatum(),
+                kursanmeldung.getAbmeldedatum(),
+                kursanmeldung.getBemerkungen());
+      } else {
+        saveResultAndIdOfSavedEntity = kursanmeldungService.saveKursanmeldung(kursanmeldung);
+      }
       saveKursanmeldungResult = saveResultAndIdOfSavedEntity.saveResult();
       saveSuccessfulAndKursIdOptional =
           new SaveSuccessfulAndEntityIdOptional(

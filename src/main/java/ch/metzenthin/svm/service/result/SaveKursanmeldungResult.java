@@ -16,11 +16,18 @@ public enum SaveKursanmeldungResult implements SubmitDialogResult {
           + "unterdessen durch einen anderen Benutzer gelöscht wurde.",
       false,
       true),
+  SCHUELER_ABGEMELDET(
+      "Die Kursanmeldung konnte nicht gespeichert werden, da der Schüler \n "
+          + "unterdessen vom Kindertheater abgemeldet wurde.",
+      false,
+      true),
   KURS_DURCH_ANDEREN_BENUTZER_GELOESCHT(
       "Die Kursanmeldung konnte nicht gespeichert werden, da der Kurs \n "
           + "unterdessen durch einen anderen Benutzer gelöscht wurde.",
       false,
       true),
+  KURS_EXISTIERT_NICHT("Kurs existiert nicht.", false, false),
+  KURS_BEREITS_ERFASST("Kurs bereits erfasst.", false, false),
   SPEICHERN_ERFOLGREICH_KURSE_MIT_GLEICHER_ANZAHL_WOCHEN(
       "Kursanmeldung wurde erfolgreich gespeichert, Kurse mit gleicher Anzahl Wochen.", true, true),
   SPEICHERN_ERFOLGREICH_KURSE_MIT_UNTERSCHIEDLICHER_ANZAHL_WOCHEN(

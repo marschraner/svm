@@ -3,6 +3,7 @@ package ch.metzenthin.svm.service.impl;
 import static ch.metzenthin.svm.common.utils.DateAndTimeUtils.getNumberOfDaysOfPeriod;
 import static ch.metzenthin.svm.common.utils.DateAndTimeUtils.getNumberOfWeeksBetween;
 
+import ch.metzenthin.svm.common.datatypes.Wochentag;
 import ch.metzenthin.svm.domain.model.KursanmeldungAndLehrkraefte;
 import ch.metzenthin.svm.persistence.entities.Angehoeriger;
 import ch.metzenthin.svm.persistence.entities.Kurs;
@@ -14,6 +15,7 @@ import ch.metzenthin.svm.persistence.repository.KursLehrkraftRepository;
 import ch.metzenthin.svm.persistence.repository.KursRepository;
 import ch.metzenthin.svm.persistence.repository.KursanmeldungRepository;
 import ch.metzenthin.svm.persistence.repository.SchuelerRepository;
+import ch.metzenthin.svm.service.AnmeldungService;
 import ch.metzenthin.svm.service.KursanmeldungService;
 import ch.metzenthin.svm.service.SemesterrechnungService;
 import ch.metzenthin.svm.service.result.CalculateAndUpdateAnzahlWochenAndWochenbetragResult;
@@ -21,6 +23,7 @@ import ch.metzenthin.svm.service.result.CalculateMaxAnzahlWochenKursanmeldungenR
 import ch.metzenthin.svm.service.result.DeleteKursanmeldungResult;
 import ch.metzenthin.svm.service.result.SaveKursanmeldungResult;
 import ch.metzenthin.svm.service.result.SaveResultAndIdOfSavedEntity;
+import java.sql.Time;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -36,6 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class KursanmeldungServiceImpl implements KursanmeldungService {
 
   private final SemesterrechnungService semesterrechnungService;
+  private final AnmeldungService anmeldungService;
   private final KursanmeldungRepository kursanmeldungRepository;
   private final KursLehrkraftRepository kursLehrkraftRepository;
   private final SchuelerRepository schuelerRepository;
@@ -43,6 +47,7 @@ public class KursanmeldungServiceImpl implements KursanmeldungService {
 
   public KursanmeldungServiceImpl(
       @Lazy SemesterrechnungService semesterrechnungService,
+      AnmeldungService anmeldungService,
       KursanmeldungRepository kursanmeldungRepository,
       KursLehrkraftRepository kursLehrkraftRepository,
       SchuelerRepository schuelerRepository,
@@ -52,13 +57,7 @@ public class KursanmeldungServiceImpl implements KursanmeldungService {
     this.kursLehrkraftRepository = kursLehrkraftRepository;
     this.schuelerRepository = schuelerRepository;
     this.kursRepository = kursRepository;
-  }
-
-  @Override
-  @Transactional(readOnly = true)
-  public boolean existsKursanmeldung(int schuelerId, int kursId) {
-    return kursanmeldungRepository.countKursanmeldungenBySchuelerIdAndKursId(schuelerId, kursId)
-        > 0;
+    this.anmeldungService = anmeldungService;
   }
 
   @Override
@@ -178,6 +177,13 @@ public class KursanmeldungServiceImpl implements KursanmeldungService {
 
     kursanmeldung.setSchueler(schuelerOptional.get());
     kursanmeldung.setKurs(kursOptional.get());
+
+    return saveKursanmeldungAndUpdateSemesterrechnung(kursanmeldung);
+  }
+
+  private SaveResultAndIdOfSavedEntity<SaveKursanmeldungResult>
+      saveKursanmeldungAndUpdateSemesterrechnung(Kursanmeldung kursanmeldung) {
+
     kursanmeldung = kursanmeldungRepository.save(kursanmeldung);
 
     Angehoeriger rechnungsempfaenger = kursanmeldung.getSchueler().getRechnungsempfaenger();
@@ -196,6 +202,48 @@ public class KursanmeldungServiceImpl implements KursanmeldungService {
 
     return new SaveResultAndIdOfSavedEntity<>(
         saveKursanmeldungResult, kursanmeldung.getKurs().getKursId());
+  }
+
+  @Override
+  @Transactional
+  public SaveResultAndIdOfSavedEntity<SaveKursanmeldungResult> createAndSaveKursanmeldung(
+      Semester semester,
+      Schueler schueler,
+      Wochentag wochentag,
+      Time zeitBeginn,
+      Mitarbeiter lehrkraft,
+      Calendar anmeldedatum,
+      Calendar abmeldedatum,
+      String bemerkungen) {
+
+    Optional<Kurs> kursOptional =
+        kursRepository.findBySemesterIdAndWochentagAndZeitBeginnAndLehrkraftId(
+            semester.getSemesterId(), wochentag, zeitBeginn, lehrkraft.getPersonId());
+    if (kursOptional.isEmpty()) {
+      return new SaveResultAndIdOfSavedEntity<>(SaveKursanmeldungResult.KURS_EXISTIERT_NICHT, -1);
+    }
+
+    Optional<Schueler> schuelerOptional = schuelerRepository.findById(schueler.getPersonId());
+    if (schuelerOptional.isEmpty()) {
+      return new SaveResultAndIdOfSavedEntity<>(
+          SaveKursanmeldungResult.SCHUELER_DURCH_ANDEREN_BENUTZER_GELOESCHT, -1);
+    }
+
+    if (kursanmeldungRepository.countKursanmeldungenBySchuelerIdAndKursId(
+            schueler.getPersonId(), kursOptional.get().getKursId())
+        > 0) {
+      return new SaveResultAndIdOfSavedEntity<>(SaveKursanmeldungResult.KURS_BEREITS_ERFASST, -1);
+    }
+
+    if (!anmeldungService.isSchuelerAngemeldetOn(schueler.getPersonId(), anmeldedatum)) {
+      return new SaveResultAndIdOfSavedEntity<>(SaveKursanmeldungResult.SCHUELER_ABGEMELDET, -1);
+    }
+
+    Kursanmeldung kursanmeldung =
+        new Kursanmeldung(
+            schuelerOptional.get(), kursOptional.get(), anmeldedatum, abmeldedatum, bemerkungen);
+
+    return saveKursanmeldungAndUpdateSemesterrechnung(kursanmeldung);
   }
 
   @Override
