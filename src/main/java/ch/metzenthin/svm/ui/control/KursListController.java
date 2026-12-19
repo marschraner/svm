@@ -87,37 +87,20 @@ public class KursListController
   }
 
   @Override
-  protected void onLoeschenDialog() {
-    int n =
-        view.showYesNoDialog("Soll der Kurs aus der Datenbank gelöscht werden?", "Kurs löschen?");
-    if (n == 0) {
-      // Löschen durchführen
-      int numberOfReferencedKursanmeldungen =
-          model.getNumberOfReferencedKursanmeldungen(view.convertRowIndexToModel());
-      int n1 = 0;
-      if (numberOfReferencedKursanmeldungen > 0) {
-        n1 =
-            view.showYesNoDialog(
-                "Der Kurs wird durch mindestens eine Kursanmeldung referenziert. Beim Löschen des Kurses \n"
-                    + "werden die Kursanmeldungen ebenfalls unwiderruflich gelöscht. Fortfahren?",
-                "Warnung");
-      }
-      if (n1 == 0) {
-        DeleteKursResult deleteKursResult = model.eintragLoeschen(view.convertRowIndexToModel());
-        switch (deleteKursResult) {
-          case KURS_VON_KURSANMELDUNGEN_REFERENZIERT -> showErrorMessageDialog(deleteKursResult);
-          case KURS_DURCH_ANDEREN_BENUTZER_VERAENDERT -> {
-            showErrorMessageDialog(deleteKursResult);
-            reloadSelectedRow();
-          }
-          case LOESCHEN_ERFOLGREICH -> removeSelectedRow();
-        }
-      }
-    }
-  }
+  protected boolean anyWarningsAcceptedByUserAndContinueOnLoeschen() {
 
-  private void showErrorMessageDialog(DeleteKursResult deleteKursResult) {
-    view.showErrorMessageDialog(deleteKursResult.getMessage(), "Fehler");
+    int numberOfReferencedKursanmeldungen =
+        model.getNumberOfReferencedKursanmeldungen(view.convertRowIndexToModel());
+    int n = 0;
+    if (numberOfReferencedKursanmeldungen > 0) {
+      n =
+          view.showYesNoDialog(
+              "Der Kurs wird durch mindestens eine Kursanmeldung referenziert. Beim Löschen des Kurses \n"
+                  + "werden die Kursanmeldungen ebenfalls unwiderruflich gelöscht. Fortfahren?",
+              "Warnung");
+    }
+
+    return (n == 0);
   }
 
   private void configBtnImport() {

@@ -117,32 +117,15 @@ public class MitarbeiterListController
   }
 
   @Override
-  protected void onLoeschenDialog() {
-    int n =
-        view.showYesNoDialog(
-            "Durch Drücken des Ja-Buttons wird der Mitarbeiter unwiderruflich aus der Datenbank gelöscht. Fortfahren?",
-            "Mitarbeiter löschen?");
-    if (n == 0) {
-      DeleteMitarbeiterResult deleteMitarbeiterResult =
-          model.eintragLoeschen(view.convertRowIndexToModel());
-      switch (deleteMitarbeiterResult) {
-        case MITARBEITER_VON_KURS_REFERENZIERT -> showErrorMessageDialog(deleteMitarbeiterResult);
-        case MITARBEITER_DURCH_ANDEREN_BENUTZER_VERAENDERT -> {
-          showErrorMessageDialog(deleteMitarbeiterResult);
-          reloadSelectedRow();
-        }
-        case LOESCHEN_ERFOLGREICH -> {
-          view.showInfoMessageDialog(
-              "Der Mitarbeiter wurde erfolgreich aus der Datenbank gelöscht.",
-              "Löschen erfolgreich");
-          removeSelectedRow();
-        }
-      }
-    }
+  protected String getLoeschenConfirmationMessage() {
+    return "Durch Drücken des Ja-Buttons wird der Mitarbeiter unwiderruflich aus der Datenbank"
+        + " gelöscht. Fortfahren?";
   }
 
-  private void showErrorMessageDialog(DeleteMitarbeiterResult deleteMitarbeiterResult) {
-    view.showErrorMessageDialog(deleteMitarbeiterResult.getMessage(), "Fehler");
+  @Override
+  protected void onLoeschenSuccessful(DeleteMitarbeiterResult deleteMitarbeiterResult) {
+    view.showInfoMessageDialog(
+        "Der Mitarbeiter wurde erfolgreich aus der Datenbank gelöscht.", "Löschen erfolgreich");
   }
 
   private void configBtnExportieren() {

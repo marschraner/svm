@@ -200,6 +200,6 @@ public class MitarbeiterListModel
 
   @Override
   public String getListItemName() {
-    return "Mitarbeiterliste";
+    return "Mitarbeiter";
   }
 }

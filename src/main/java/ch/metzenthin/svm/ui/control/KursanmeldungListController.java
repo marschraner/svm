@@ -83,30 +83,14 @@ public class KursanmeldungListController
   }
 
   @Override
-  protected void onLoeschenDialog() {
-    int n =
-        view.showYesNoDialog(
-            "Soll der Eintrag aus der Datenbank gelöscht werden?",
-            model.getListItemName() + " löschen");
-    if (n == 0) {
-      DeleteKursanmeldungResult saveDialogResult =
-          model.eintragLoeschen(view.convertRowIndexToModel());
-      if (!saveDialogResult.isSubmitSuccessful()) {
-        view.showErrorMessageDialog(saveDialogResult.getMessage(), "Fehler");
-        if (saveDialogResult.isDialogToBeClosed()) {
-          reloadSelectedRow();
-        }
-      } else {
-        if (saveDialogResult
-            == DeleteKursanmeldungResult
-                .LOESCHEN_ERFOLGREICH_KURSE_MIT_UNTERSCHIEDLICHER_ANZAHL_WOCHEN) {
-          view.showWarningMessageDialog(
-              "Die Kurse des Rechnungsempfängers haben nicht alle die gleiche Anzahl Wochen.\n"
-                  + "Die Semesterrechnung muss allenfalls manuell nachbearbeitet werden.",
-              "Warnung");
-        }
-        removeSelectedRow();
-      }
+  protected void onLoeschenSuccessful(DeleteKursanmeldungResult deleteKursanmeldungResult) {
+    if (deleteKursanmeldungResult
+        == DeleteKursanmeldungResult
+            .LOESCHEN_ERFOLGREICH_KURSE_MIT_UNTERSCHIEDLICHER_ANZAHL_WOCHEN) {
+      view.showWarningMessageDialog(
+          "Die Kurse des Rechnungsempfängers haben nicht alle die gleiche Anzahl Wochen.\n"
+              + "Die Semesterrechnung muss allenfalls manuell nachbearbeitet werden.",
+          "Warnung");
     }
   }
 }

@@ -67,43 +67,24 @@ public class SemesterListController
   }
 
   @Override
-  protected void onLoeschenDialog() {
-    int n =
-        view.showYesNoDialog(
-            "Soll das Semester aus der Datenbank gelöscht werden?", "Semester löschen?");
-    if (n == 0) {
-      // Löschen durchführen
-      int numberOfReferencedSemesterrechnungen =
-          model.getNumberOfReferencedSemesterrechnungen(view.convertRowIndexToModel());
-      boolean existsKurs = model.existsKurs(view.convertRowIndexToModel());
-      int n1 = 0;
-      if (!existsKurs && numberOfReferencedSemesterrechnungen > 0) {
-        n1 =
-            view.showYesNoDialog(
-                "ACHTUNG!\n"
-                    + "Das zu löschende Semester wird von "
-                    + numberOfReferencedSemesterrechnungen
-                    + " Semesterrechnungen referenziert. "
-                    + "Diese werden beim Löschen des Semesters mitgelöscht!\n"
-                    + "Soll das Semester trotzdem gelöscht werden?",
-                "Semester von Semesterrechnungen referenziert");
-      }
-      if (n1 == 0) {
-        DeleteSemesterResult deleteSemesterResult =
-            model.eintragLoeschen(view.convertRowIndexToModel());
-        switch (deleteSemesterResult) {
-          case SEMESTER_VON_KURS_REFERENZIERT -> showErrorMessageDialog(deleteSemesterResult);
-          case SEMESTER_DURCH_ANDEREN_BENUTZER_VERAENDERT -> {
-            showErrorMessageDialog(deleteSemesterResult);
-            reloadSelectedRow();
-          }
-          case LOESCHEN_ERFOLGREICH -> removeSelectedRow();
-        }
-      }
-    }
-  }
+  protected boolean anyWarningsAcceptedByUserAndContinueOnLoeschen() {
 
-  private void showErrorMessageDialog(DeleteSemesterResult deleteSemesterResult) {
-    view.showErrorMessageDialog(deleteSemesterResult.getMessage(), "Fehler");
+    int numberOfReferencedSemesterrechnungen =
+        model.getNumberOfReferencedSemesterrechnungen(view.convertRowIndexToModel());
+    boolean existsKurs = model.existsKurs(view.convertRowIndexToModel());
+    int n = 0;
+    if (!existsKurs && numberOfReferencedSemesterrechnungen > 0) {
+      n =
+          view.showYesNoDialog(
+              "ACHTUNG!\n"
+                  + "Das zu löschende Semester wird von "
+                  + numberOfReferencedSemesterrechnungen
+                  + " Semesterrechnungen referenziert. "
+                  + "Diese werden beim Löschen des Semesters mitgelöscht!\n"
+                  + "Soll das Semester trotzdem gelöscht werden?",
+              "Semester von Semesterrechnungen referenziert");
+    }
+
+    return (n == 0);
   }
 }

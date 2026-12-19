@@ -60,9 +60,8 @@ public abstract class AbstractCreateOrUpdateOrDeleteListController<
   protected void onLoeschenDialog() {
     int n =
         view.showYesNoDialog(
-            "Soll der Eintrag aus der Datenbank gelöscht werden?",
-            model.getListItemName() + " löschen");
-    if (n == 0) {
+            getLoeschenConfirmationMessage(), model.getListItemName() + " löschen");
+    if (n == 0 && anyWarningsAcceptedByUserAndContinueOnLoeschen()) {
       V saveDialogResult = model.eintragLoeschen(view.convertRowIndexToModel());
       if (!saveDialogResult.isSubmitSuccessful()) {
         showErrorMessageDialog(saveDialogResult.getMessage());
@@ -70,9 +69,42 @@ public abstract class AbstractCreateOrUpdateOrDeleteListController<
           reloadSelectedRow();
         }
       } else {
+        onLoeschenSuccessful(saveDialogResult);
         removeSelectedRow();
       }
     }
+  }
+
+  /**
+   * Durch Überschreiben dieser Methode haben Subklassen die Möglichkeit einen abweichenden Text für
+   * die Lösch-Bestätigungs-Messagebox bereitzustellen.
+   *
+   * @return gewünschter Text für die Bestätigungs-Messagebox
+   */
+  protected String getLoeschenConfirmationMessage() {
+    return "Soll der Eintrag aus der Datenbank gelöscht werden?";
+  }
+
+  /**
+   * Durch Überschreiben dieser Methode haben Subklassen die Möglichkeit, dem Benutzer vor der
+   * Durchführung der Löschung allfällige Warnungen anzuzeigen. Wenn der Benutzer die Warnungen
+   * akzeptiert, wird mit der Löschung fortgefahren.
+   *
+   * @return true, wenn der Benutzer allfällige Warn-Hinweise akzeptiert hat
+   */
+  protected boolean anyWarningsAcceptedByUserAndContinueOnLoeschen() {
+    return true;
+  }
+
+  /**
+   * Durch Überschreiben dieser Methode haben Subklassen die Möglichkeit, weitere Aktionen nach
+   * erfolgreicher Speicherung durchzuführen. z.B. ein Hinweis, dass die Speicherung erfolgreich
+   * war.
+   *
+   * @param ignoredSaveDialogResult Das Delete-Result, das von der Löschung zurückgegeben wurde.
+   */
+  protected void onLoeschenSuccessful(V ignoredSaveDialogResult) {
+    // Empty Default-Implementierung
   }
 
   private void showErrorMessageDialog(String message) {

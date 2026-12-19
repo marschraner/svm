@@ -83,6 +83,6 @@ public class MaerchenListModel
 
   @Override
   public String getListItemName() {
-    return "Maerchen";
+    return "Märchen";
   }
 }

@@ -89,7 +89,7 @@ public class SemesterListModel
 
   @Override
   public String getListItemName() {
-    return "Semesterliste mit Anzahl Kurse";
+    return "Semester";
   }
 
   public boolean existsKurs(int selectedSemesterIndex) {
